@@ -568,8 +568,8 @@ footer { background:var(--bg2); border-top:1px solid var(--border); padding:44px
       <div class="dot"></div>
       <span>A Platform by C4IR — Center for the Industrial Revolution</span>
     </div>
-    <h1 data-reveal data-reveal-delay="1">The <span class="hl">Industrial Intelligence</span><br>Platform</h1>
-    <p class="h-sub" data-reveal data-reveal-delay="2">Strengthen value chains. Reduce supply risk.<br>Maximize local value capture in major investment projects.</p>
+    <h1 data-reveal data-reveal-delay="1" data-i18n-html="hero-title">The <span class="hl">Industrial Intelligence</span><br>Platform</h1>
+    <p class="h-sub" data-reveal data-reveal-delay="2" data-i18n-html="hero-sub">Strengthen value chains. Reduce supply risk.<br>Maximize local value capture in major investment projects.</p>
     <p class="h-supp" data-reveal data-reveal-delay="3">RIXI helps governments, associations, contractors, buyers, suppliers, financiers, and investors identify opportunities, measure readiness, close capability gaps, and transform investment into measurable productive impact.</p>
     <div class="btn-row" data-reveal data-reveal-delay="4">
       <a href="#solutions" class="btn btn-p">Explore Solutions</a>
@@ -685,8 +685,8 @@ footer { background:var(--bg2); border-top:1px solid var(--border); padding:44px
   <div class="wrap">
     <div class="sh">
       <p class="eyebrow" data-reveal>The coordination problem</p>
-      <h2 data-reveal data-reveal-delay="1">Investment Does Not Automatically<br>Create Local Value</h2>
-      <p data-reveal data-reveal-delay="2">Large investment projects generate demand, but local suppliers only participate when they are ready <strong>before</strong> procurement decisions are finalized.</p>
+      <h2 data-reveal data-reveal-delay="1" data-i18n-html="problem-title">Investment Does Not Automatically<br>Create Local Value</h2>
+      <p data-reveal data-reveal-delay="2" data-i18n-html="problem-copy">Large investment projects generate demand, but local suppliers only participate when they are ready <strong>before</strong> procurement decisions are finalized.</p>
     </div>
     <div class="p-diagram-wrap" data-reveal>
       <svg viewBox="0 0 680 390" role="img" xmlns="http://www.w3.org/2000/svg">
@@ -1647,7 +1647,7 @@ footer { background:var(--bg2); border-top:1px solid var(--border); padding:44px
 
     <div class="cred-score" data-reveal>
       <div>
-        <p class="sc-intro">The RIXI Score evaluates supplier readiness against a <strong>specific commercial opportunity</strong> — not a generic checklist. It reduces uncertainty and prioritizes preparation before the procurement window closes.</p>
+        <p class="sc-intro" data-i18n-html="score-intro">The RIXI Score evaluates supplier readiness against a <strong>specific commercial opportunity</strong> — not a generic checklist. It reduces uncertainty and prioritizes preparation before the procurement window closes.</p>
         <table class="sc-table">
           <thead><tr><th>Dimension</th><th>Weight</th></tr></thead>
           <tbody>
@@ -1700,7 +1700,7 @@ footer { background:var(--bg2); border-top:1px solid var(--border); padding:44px
       </div>
     </div>
     <div class="ai-stat" data-reveal>
-      <p><em>AI accelerates.</em> Experts validate.<br>Data creates the moat. Impact enables scale.</p>
+      <p data-i18n-html="ai-stat"><em>AI accelerates.</em> Experts validate.<br>Data creates the moat. Impact enables scale.</p>
     </div>
   </div>
 </section>
@@ -1725,7 +1725,7 @@ footer { background:var(--bg2); border-top:1px solid var(--border); padding:44px
 <section id="cta">
   <div class="wrap">
     <p class="eyebrow" data-reveal style="margin-bottom:14px">Get started</p>
-    <h2 data-reveal data-reveal-delay="1">Transform Investment Opportunities<br>into Real Industrial Capacity</h2>
+    <h2 data-reveal data-reveal-delay="1" data-i18n-html="cta-title">Transform Investment Opportunities<br>into Real Industrial Capacity</h2>
     <p data-reveal data-reveal-delay="2">Tell us who you are and what challenge you need to solve. RIXI converts that challenge into intelligence, score, roadmap, and action.</p>
     <div class="btn-row" data-reveal data-reveal-delay="3">
       <a href="mailto:info@c4ir.ar" class="btn btn-p">Contact RIXI</a>
@@ -1760,6 +1760,15 @@ footer { background:var(--bg2); border-top:1px solid var(--border); padding:44px
 const I18N = {
   es: {
     title: 'Plataforma RIXI — Inteligencia Industrial por C4IR',
+    html: {
+      'hero-title': 'La Plataforma de <span class="hl">Inteligencia Industrial</span>',
+      'hero-sub': 'Fortalece cadenas de valor. Reduce el riesgo de suministro.<br>Maximiza la captura de valor local en grandes proyectos de inversión.',
+      'problem-title': 'La inversión no crea<br>valor local automáticamente',
+      'problem-copy': 'Los grandes proyectos de inversión generan demanda, pero los proveedores locales solo participan cuando están preparados <strong>antes</strong> de que se cierren las decisiones de compra.',
+      'score-intro': 'El Score RIXI evalúa la preparación del proveedor frente a una <strong>oportunidad comercial específica</strong>, no frente a una lista genérica. Reduce la incertidumbre y prioriza la preparación antes de que cierre la ventana de compras.',
+      'ai-stat': '<em>La IA acelera.</em> Los expertos validan.<br>Los datos crean la ventaja. El impacto habilita escala.',
+      'cta-title': 'Transformar oportunidades de inversión<br>en capacidad industrial real'
+    },
     text: {
       'by C4IR': 'por C4IR',
       'Solutions': 'Soluciones',
@@ -2179,6 +2188,7 @@ const I18N = {
 
 const originalTextNodes = new WeakMap();
 const originalAttrs = new WeakMap();
+const originalHtmlBlocks = new WeakMap();
 
 function normalizeI18nText(value) {
   return value.replace(/\s+/g, ' ').trim();
@@ -2196,15 +2206,25 @@ function translatedNodeValue(original, lang) {
   return `${leading}${translated}${trailing}`;
 }
 
+function applyHtmlBlocks(lang) {
+  document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+    if (!originalHtmlBlocks.has(el)) originalHtmlBlocks.set(el, el.innerHTML);
+    const key = el.getAttribute('data-i18n-html');
+    const translated = lang === 'es' ? I18N.es.html?.[key] : null;
+    el.innerHTML = translated || originalHtmlBlocks.get(el);
+  });
+}
+
 function applyLanguage(lang) {
   const targetLang = lang === 'es' ? 'es' : 'en';
   document.documentElement.lang = targetLang;
   document.title = targetLang === 'es' ? I18N.es.title : 'RIXI Platform — Industrial Intelligence by C4IR';
+  applyHtmlBlocks(targetLang);
 
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
       const parent = node.parentElement;
-      if (!parent || parent.closest('script, style')) return NodeFilter.FILTER_REJECT;
+      if (!parent || parent.closest('script, style, [data-i18n-html]')) return NodeFilter.FILTER_REJECT;
       return normalizeI18nText(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
     }
   });
