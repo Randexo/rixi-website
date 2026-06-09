@@ -95,6 +95,17 @@ section { padding:112px 0 }
 .nl a:hover { color:var(--ink); background:var(--bg2) }
 .nl .nc { background:var(--blue)!important; color:#fff!important; padding:9px 20px!important; box-shadow:0 2px 10px rgba(37,99,235,.28) }
 .nl .nc:hover { background:#1d4ed8!important }
+.lang-toggle {
+  display:inline-flex; align-items:center; gap:2px; margin:0 8px;
+  padding:3px; border:1px solid var(--border); border-radius:9px; background:rgba(255,255,255,.78);
+}
+.lang-btn {
+  min-width:34px; padding:5px 8px; border-radius:6px;
+  color:var(--ink3); font-size:.73rem; font-weight:800; letter-spacing:.04em;
+  transition:all .15s;
+}
+.lang-btn:hover { color:var(--ink); background:var(--bg2) }
+.lang-btn.active { color:#fff; background:var(--ink); box-shadow:var(--sh-xs) }
 
 /* ── HERO ───────────────────────────────── */
 #hero {
@@ -539,6 +550,10 @@ footer { background:var(--bg2); border-top:1px solid var(--border); padding:44px
       <a href="#solutions">Solutions</a>
       <a href="#methodology">How it works</a>
       <a href="#credibility">RIXI Score</a>
+      <div class="lang-toggle" aria-label="Language selector">
+        <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
+      </div>
       <a href="#cta" class="btn btn-p nc">Contact RIXI</a>
     </div>
   </div>
@@ -1741,6 +1756,500 @@ footer { background:var(--bg2); border-top:1px solid var(--border); padding:44px
 </footer>
 
 <script>
+/* ── Language toggle ────────────────── */
+const I18N = {
+  es: {
+    title: 'Plataforma RIXI — Inteligencia Industrial por C4IR',
+    text: {
+      'by C4IR': 'por C4IR',
+      'Solutions': 'Soluciones',
+      'How it works': 'Cómo funciona',
+      'RIXI Score': 'Score RIXI',
+      'Contact RIXI': 'Contactar RIXI',
+      'A Platform by C4IR — Center for the Industrial Revolution': 'Una plataforma de C4IR — Centro para la Revolución Industrial',
+      'The': 'La',
+      'Industrial Intelligence': 'Inteligencia Industrial',
+      'Platform': 'Plataforma',
+      'Strengthen value chains. Reduce supply risk.': 'Fortalece cadenas de valor. Reduce el riesgo de suministro.',
+      'Maximize local value capture in major investment projects.': 'Maximiza la captura de valor local en grandes proyectos de inversión.',
+      'RIXI helps governments, associations, contractors, buyers, suppliers, financiers, and investors identify opportunities, measure readiness, close capability gaps, and transform investment into measurable productive impact.': 'RIXI ayuda a gobiernos, asociaciones, contratistas, compradores, proveedores, financiadores e inversores a identificar oportunidades, medir preparación, cerrar brechas de capacidades y transformar inversión en impacto productivo medible.',
+      'Explore Solutions': 'Explorar soluciones',
+      'Initial focus': 'Foco inicial',
+      '⛏ Mining': '⛏ Minería',
+      '🏗 Civil Works & Earthmoving': '🏗 Obras civiles y movimiento de suelos',
+      '⚙️ Metalworking & Piping': '⚙️ Metalmecánica y piping',
+      'app.rixi.ar — Scanner de Demanda · Readiness de Oferta': 'app.rixi.ar — Scanner de demanda · Preparación de oferta',
+      'Feasibility': 'Factibilidad',
+      'Construction': 'Construcción',
+      'RIGI projects monitored': 'Proyectos RIGI monitoreados',
+      'Total CAPEX pipeline': 'Pipeline total de CAPEX',
+      'Platform modules': 'Módulos de plataforma',
+      'wk': 'sem',
+      'Cohort program': 'Programa de cohorte',
+      'The coordination problem': 'El problema de coordinación',
+      'Investment Does Not Automatically': 'La inversión no crea',
+      'Create Local Value': 'valor local automáticamente',
+      'Large investment projects generate demand, but local suppliers only participate when they are ready': 'Los grandes proyectos de inversión generan demanda, pero los proveedores locales solo participan cuando están preparados',
+      'before': 'antes',
+      'procurement decisions are finalized.': 'de que se cierren las decisiones de compra.',
+      'The coordination problem: procurement window and two trajectories': 'El problema de coordinación: ventana de compras y dos trayectorias',
+      'A color-coded timeline bar showing the procurement window opening and closing, with RIXI intervention point and two outcome rows. Prepared path in blue, unprepared in red.': 'Una línea de tiempo codificada por color que muestra la apertura y cierre de la ventana de compras, con el punto de intervención de RIXI y dos trayectorias de resultado.',
+      'Investment announced': 'Inversión anunciada',
+      'Construction begins': 'Inicio de obra',
+      'Window open': 'Ventana abierta',
+      'Window closing': 'Cierre próximo',
+      'Window closed': 'Ventana cerrada',
+      'Announcement': 'Anuncio',
+      'Vendor lists / RFI': 'Listas / RFI',
+      'EPC / Financing': 'EPC / Financ.',
+      'Procurement': 'Compras',
+      'RIXI intervenes': 'RIXI interviene',
+      'Gaps closed in time': 'Brechas cerradas a tiempo',
+      'RIXI Score ↑': 'Score RIXI ↑',
+      'Homologated': 'Homologado',
+      'On vendor list': 'En lista de proveedores',
+      'Local value': 'Valor local',
+      'captured ✓': 'capturado ✓',
+      'Arrives late or unprepared': 'Llega tarde o sin preparar',
+      'Gaps unclosed': 'Brechas abiertas',
+      'Not qualified': 'No califica',
+      'Late': 'Tarde',
+      'Value': 'Valor',
+      'transferred ✗': 'transferido ✗',
+      'Key insight': 'Idea clave',
+      'Local value capture happens before construction — not during it.': 'La captura de valor local ocurre antes de la construcción, no durante.',
+      'Without readiness before the window closes, there is no real access to major buyers.': 'Sin preparación antes del cierre de la ventana, no hay acceso real a grandes compradores.',
+      'Solutions by stakeholder': 'Soluciones por actor',
+      'What Problem Are You Trying to Solve?': '¿Qué problema necesitas resolver?',
+      'RIXI adapts its intelligence engine to the specific challenge each actor faces in the industrial ecosystem.': 'RIXI adapta su motor de inteligencia al desafío específico que enfrenta cada actor del ecosistema industrial.',
+      'Governments &': 'Gobiernos y',
+      'Municipalities': 'municipios',
+      'Industry': 'Asociaciones',
+      'Associations': 'industriales',
+      'Contractors / EPCs': 'Contratistas / EPCs',
+      '/ Buyers': '/ compradores',
+      'Industrial': 'Proveedores',
+      'Suppliers': 'industriales',
+      'Banks & Financial': 'Bancos e instituciones',
+      'Institutions': 'financieras',
+      'Investors &': 'Inversores y',
+      'Corporations': 'corporaciones',
+      'Governments & Municipalities': 'Gobiernos y municipios',
+      'What companies exist in my territory and how prepared are they?': '¿Qué empresas existen en mi territorio y qué tan preparadas están?',
+      'Local governments need to understand the productive capacity of their industrial base before investment windows open — not after. RIXI maps the ecosystem, scores each supplier, and surfaces the gaps that matter for capture.': 'Los gobiernos locales necesitan entender la capacidad productiva de su base industrial antes de que se abran las ventanas de inversión, no después. RIXI mapea el ecosistema, califica a cada proveedor y visibiliza las brechas que importan para capturar valor.',
+      'What RIXI delivers': 'Qué entrega RIXI',
+      'Supplier Mapping': 'Mapeo de proveedores',
+      'Full inventory of local industrial actors by category, size, and location': 'Inventario completo de actores industriales locales por categoría, tamaño y ubicación',
+      'Readiness Scoring': 'Score de preparación',
+      'RIXI Score per company against real procurement requirements': 'Score RIXI por empresa contra requisitos reales de compra',
+      'Gap Analysis': 'Análisis de brechas',
+      'Aggregated view of capability gaps across the territory': 'Vista agregada de brechas de capacidades en el territorio',
+      'Capacity-Building Prioritization': 'Priorización de desarrollo de capacidades',
+      'Ranked action plan to close critical gaps before demand arrives': 'Plan de acción priorizado para cerrar brechas críticas antes de que llegue la demanda',
+      'TERRITORY READINESS MAP': 'MAPA DE PREPARACIÓN TERRITORIAL',
+      'Ready (RIXI 4-5)': 'Listo (RIXI 4-5)',
+      'Developing': 'En desarrollo',
+      'Gap risk': 'Riesgo de brecha',
+      'Map My Industrial Ecosystem →': 'Mapear mi ecosistema industrial →',
+      'Industry Associations': 'Asociaciones industriales',
+      'How many of your members are actually ready to compete for major contracts?': '¿Cuántos de tus miembros están realmente listos para competir por grandes contratos?',
+      "Most associations don't have a clear picture of their members' real readiness. RIXI runs a structured cohort, scores every company, and gives you the aggregated intelligence to drive development programs and connect with buyers.": 'La mayoría de las asociaciones no tiene una imagen clara de la preparación real de sus miembros. RIXI ejecuta una cohorte estructurada, califica a cada empresa y entrega inteligencia agregada para impulsar programas de desarrollo y conexión con compradores.',
+      'Cohort Assessment': 'Evaluación de cohorte',
+      'Structured evaluation of 15–30 member companies in 12 weeks': 'Evaluación estructurada de 15 a 30 empresas miembro en 12 semanas',
+      'Readiness Segmentation': 'Segmentación por preparación',
+      'Members grouped by RIXI Score tier with tailored development paths': 'Miembros agrupados por nivel de Score RIXI con rutas de desarrollo a medida',
+      'Aggregated Gap Analysis': 'Análisis agregado de brechas',
+      'Sector-level view of shared gaps: HSE, QA, financing, digitalization': 'Vista sectorial de brechas compartidas: HSE, QA, financiamiento, digitalización',
+      'Buyer & Partner Connections': 'Conexiones con compradores y socios',
+      'Linkage with EPCs, financiers, certifiers aligned to member capabilities': 'Vinculación con EPCs, financiadores y certificadores alineados con las capacidades de los miembros',
+      'COHORT READINESS DISTRIBUTION': 'DISTRIBUCIÓN DE PREPARACIÓN',
+      '3 members': '3 miembros',
+      '7 members': '7 miembros',
+      '9 members': '9 miembros',
+      '5 members': '5 miembros',
+      '2 members': '2 miembros',
+      '26 total · avg score 63 · 10 eligible for RFI': '26 total · score prom. 63 · 10 elegibles para RFI',
+      'Assess Member Readiness →': 'Evaluar preparación de miembros →',
+      'Contractors / EPCs / Buyers': 'Contratistas / EPCs / compradores',
+      'Where are the weakest links in your supply chain — before they become a problem?': '¿Dónde están los eslabones más débiles de tu cadena de suministro antes de que se vuelvan un problema?',
+      'Supply chain failures surface during execution, but the root cause is always pre-qualification. RIXI maps your critical categories, scores potential suppliers, and builds shortlists before your procurement window opens.': 'Las fallas de la cadena de suministro aparecen durante la ejecución, pero la causa raíz suele estar en la precalificación. RIXI mapea tus categorías críticas, califica proveedores potenciales y arma listas cortas antes de que abra tu ventana de compras.',
+      'Category Mapping': 'Mapeo de categorías',
+      'Demand by procurement category with addressable local supply estimate': 'Demanda por categoría de compra con estimación de oferta local direccionable',
+      'Supplier Intelligence': 'Inteligencia de proveedores',
+      'Scored shortlists per category with eligibility and capacity data': 'Listas cortas calificadas por categoría con datos de elegibilidad y capacidad',
+      'Scored shortlists per procurement category with eligibility data': 'Listas cortas calificadas por categoría de compra con datos de elegibilidad',
+      'Risk Assessment': 'Evaluación de riesgo',
+      'Coverage ratio, concentration risk, and HSE/QA gap flags per category': 'Ratio de cobertura, riesgo de concentración y alertas de brechas HSE/QA por categoría',
+      'Supplier Development Plans': 'Planes de desarrollo de proveedores',
+      'Targeted roadmaps to close gaps on critical suppliers before RFP': 'Hojas de ruta focalizadas para cerrar brechas en proveedores críticos antes del RFP',
+      'SUPPLY COVERAGE BY CATEGORY': 'COBERTURA POR CATEGORÍA',
+      'Piping': 'Piping',
+      'Earthmoving': 'Movimiento de suelos',
+      'Fabrication': 'Fabricación',
+      'Instrumentation': 'Instrumentación',
+      'Electrical': 'Eléctrica',
+      'Critical gap — 2 categories below 40% coverage': 'Brecha crítica — 2 categorías bajo 40%',
+      'Reduce Supply Risk →': 'Reducir riesgo de suministro →',
+      'Industrial Suppliers & SMEs': 'Proveedores industriales y pymes',
+      'Are you ready to access major projects — or will you find out too late?': '¿Estás listo para acceder a grandes proyectos o lo descubrirás demasiado tarde?',
+      "Large buyers don't wait for suppliers to get ready. Vendor lists close months before procurement. RIXI diagnoses your current readiness, shows exactly where the gaps are, and builds a roadmap to close them before the window shuts.": 'Los grandes compradores no esperan a que los proveedores se preparen. Las listas de proveedores se cierran meses antes de la compra. RIXI diagnostica tu preparación actual, muestra exactamente dónde están las brechas y construye una hoja de ruta para cerrarlas antes de que cierre la ventana.',
+      'Prequalification Check': 'Chequeo de precalificación',
+      'Instant assessment of your eligibility gatekeepers: HSE, QA, legal, insurance': 'Evaluación inmediata de filtros de elegibilidad: HSE, QA, legal, seguros',
+      'Readiness Diagnostics': 'Diagnóstico de preparación',
+      'RIXI Score across 8 dimensions with benchmark against top competitors': 'Score RIXI en 8 dimensiones con benchmark contra competidores líderes',
+      'Improvement Roadmap': 'Hoja de ruta de mejora',
+      '30-60-90 day action plan per gap with cost, owner, and timeline': 'Plan de acción 30-60-90 por brecha, con costo, responsable y plazo',
+      'Financing Pathways': 'Rutas de financiamiento',
+      'Connections to working capital, guarantees, and SGR partners': 'Conexiones con capital de trabajo, garantías y socios SGR',
+      'RIXI SCORE RADAR — SUPPLIER': 'RADAR RIXI — PROVEEDOR',
+      'Technical': 'Técnica',
+      'Quality': 'Calidad',
+      'Finance': 'Finanzas',
+      'Legal': 'Legal',
+      'Score: 63 / 100 · RIXI 3 · 2 gaps blocking eligibility': 'Score: 63 / 100 · RIXI 3 · 2 brechas bloquean elegibilidad',
+      'Know My Readiness →': 'Conocer mi preparación →',
+      'Banks & Financial Institutions': 'Bancos e instituciones financieras',
+      'Which companies have real demand ahead of them — and the capacity to execute it?': '¿Qué empresas tienen demanda real por delante y capacidad para ejecutarla?',
+      "Traditional credit evaluation doesn't capture commercial pipeline. RIXI gives financial institutions a demand-matched view of supplier risk: which companies have verified procurement opportunities, what gaps block them, and what capital they actually need.": 'La evaluación crediticia tradicional no captura el pipeline comercial. RIXI da a las instituciones financieras una visión del riesgo proveedor vinculada a demanda: qué empresas tienen oportunidades de compra verificadas, qué brechas las bloquean y qué capital necesitan realmente.',
+      'Pipeline Generation': 'Generación de pipeline',
+      'Pre-scored supplier database with verified demand exposure by category': 'Base de proveedores precalificados con exposición a demanda verificada por categoría',
+      'Working Capital Analysis': 'Análisis de capital de trabajo',
+      'Capital gap per company relative to procurement window size and timeline': 'Brecha de capital por empresa según tamaño y calendario de la ventana de compras',
+      'Guarantee Requirements': 'Requisitos de garantías',
+      'SGR, insurance, and bond requirements mapped per contract type': 'Requisitos de SGR, seguros y cauciones mapeados por tipo de contrato',
+      'Financeable Case Structuring': 'Estructuración de casos financiables',
+      'Credit memo inputs: demand signal, RIXI Score, gap roadmap, and repayment path': 'Insumos para memo crediticio: señal de demanda, Score RIXI, hoja de ruta de brechas y ruta de repago',
+      'FINANCEABLE PIPELINE VIEW': 'PIPELINE FINANCIABLE',
+      'RIXI Score →': 'Score RIXI →',
+      'Demand (MUSD)': 'Demanda (MUSD)',
+      'HIGH PRIORITY': 'ALTA PRIORIDAD',
+      'Low': 'Baja',
+      'High': 'Alta',
+      'Identify Financeable Companies →': 'Identificar empresas financiables →',
+      'Investors & Corporations': 'Inversores y corporaciones',
+      'Where are the uncaptured industrial opportunities — before the market prices them in?': '¿Dónde están las oportunidades industriales no capturadas antes de que el mercado las incorpore al precio?',
+      "Structural demand signals from RIGI and major projects create industrial gaps that won't be filled by existing players. RIXI quantifies those gaps by category and sector, giving investors a data-grounded thesis for industrial positioning in Argentina.": 'Las señales de demanda estructural de RIGI y grandes proyectos crean brechas industriales que los jugadores existentes no cubrirán solos. RIXI cuantifica esas brechas por categoría y sector, dando a los inversores una tesis basada en datos para posicionamiento industrial en Argentina.',
+      'Demand Analysis': 'Análisis de demanda',
+      'Estimated addressable demand by category from USD 112B+ RIGI pipeline': 'Demanda direccionable estimada por categoría a partir del pipeline RIGI de USD 112B+',
+      'Value Chain Intelligence': 'Inteligencia de cadena de valor',
+      'Gap map across the full industrial value chain: where supply falls short': 'Mapa de brechas en toda la cadena de valor industrial: dónde la oferta queda corta',
+      'Sector Gap Mapping': 'Mapeo de brechas sectoriales',
+      'Mining, LNG, midstream, and civil works — quantified coverage shortfalls': 'Minería, LNG, midstream y obras civiles: déficits de cobertura cuantificados',
+      'Investment Thesis Generation': 'Generación de tesis de inversión',
+      'Structured opportunity briefs: demand size, gap magnitude, entry logic': 'Briefs estructurados de oportunidad: tamaño de demanda, magnitud de brecha y lógica de entrada',
+      'DEMAND vs SUPPLY GAP (MUSD)': 'BRECHA DEMANDA vs OFERTA (MUSD)',
+      'Mining': 'Minería',
+      'Civil': 'Civil',
+      'Demand': 'Demanda',
+      'Eligible Capacity': 'Capacidad elegible',
+      'Gap = uncaptured opportunity': 'Brecha = oportunidad no capturada',
+      'Explore Industrial Opportunities →': 'Explorar oportunidades industriales →',
+      'How RIXI works': 'Cómo funciona RIXI',
+      'Six-Module Architecture': 'Arquitectura de seis módulos',
+      'Industrial intelligence, readiness diagnostics, improvement roadmaps, partner networks, financing, and impact measurement — integrated into a single system.': 'Inteligencia industrial, diagnósticos de preparación, hojas de ruta de mejora, redes de socios, financiamiento y medición de impacto integrados en un único sistema.',
+      'Readiness': 'Preparación',
+      'Roadmap': 'Hoja de ruta',
+      'Network': 'Red',
+      'Impact': 'Impacto',
+      'Module 01': 'Módulo 01',
+      'Identifies investment signals, maps demand by procurement category, and pinpoints the windows where local suppliers can realistically compete.': 'Identifica señales de inversión, mapea demanda por categoría de compra y detecta las ventanas donde los proveedores locales pueden competir de forma realista.',
+      'What it delivers': 'Qué entrega',
+      'Investment pipeline': 'Pipeline de inversión',
+      'RIGI projects, CAPEX, stage, province, sector': 'Proyectos RIGI, CAPEX, etapa, provincia, sector',
+      'Demand by category': 'Demanda por categoría',
+      'Estimated addressable spend per procurement type': 'Gasto direccionable estimado por tipo de compra',
+      'Procurement windows': 'Ventanas de compra',
+      'When each category opens and closes for bidding': 'Cuándo abre y cierra cada categoría para licitación',
+      'Capturable opportunities': 'Oportunidades capturables',
+      'Demand signal filtered by local supplier potential': 'Señal de demanda filtrada por potencial de proveedores locales',
+      'ADDRESSABLE DEMAND (MUSD)': 'DEMANDA DIRECCIONABLE (MUSD)',
+      'Civil works': 'Obras civiles',
+      'USD 112B+ RIGI pipeline · 4 key sectors': 'Pipeline RIGI de USD 112B+ · 4 sectores clave',
+      'Sequence': 'Secuencia',
+      'Get started →': 'Comenzar →',
+      'Module 02': 'Módulo 02',
+      'Evaluates each supplier against the specific requirements of a real procurement opportunity — not a generic checklist. The output is the RIXI Score.': 'Evalúa a cada proveedor contra los requisitos específicos de una oportunidad real de compra, no contra una lista genérica. El resultado es el Score RIXI.',
+      'RIXI Score (1–5)': 'Score RIXI (1–5)',
+      'Composite readiness score against a specific opportunity': 'Score compuesto de preparación frente a una oportunidad específica',
+      'Eligibility gatekeepers': 'Filtros de elegibilidad',
+      'Binary pass/fail on HSE, QA, legal, finance, insurance': 'Aprobación/rechazo binario en HSE, QA, legal, finanzas y seguros',
+      'Capability gaps': 'Brechas de capacidades',
+      'Dimension-level breakdown across 8 readiness criteria': 'Desglose por dimensión en 8 criterios de preparación',
+      'Benchmarking': 'Benchmarking',
+      'Score relative to other suppliers in the same category': 'Score relativo frente a otros proveedores de la misma categoría',
+      'RIXI Score radar': 'Radar de Score RIXI',
+      'SUPPLIER READINESS RADAR': 'RADAR DE PREPARACIÓN',
+      'Score 63/100 · RIXI 3 · 2 gaps to close': 'Score 63/100 · RIXI 3 · 2 brechas por cerrar',
+      'Module 03': 'Módulo 03',
+      'Converts every readiness gap into a concrete action: owner, timeline, cost, and financing need. From diagnosis to executable plan.': 'Convierte cada brecha de preparación en una acción concreta: responsable, plazo, costo y necesidad de financiamiento. Del diagnóstico al plan ejecutable.',
+      '30-60-90 day plan': 'Plan 30-60-90 días',
+      'Prioritized actions mapped to the procurement window': 'Acciones priorizadas mapeadas a la ventana de compras',
+      'Gap-to-action mapping': 'Mapeo de brecha a acción',
+      'Each gap linked to a specific intervention with cost estimate': 'Cada brecha vinculada a una intervención específica con estimación de costo',
+      'Responsible parties': 'Responsables',
+      'Owner assigned per action — company, partner, or certifier': 'Responsable asignado por acción: empresa, socio o certificador',
+      'Financing needs': 'Necesidades de financiamiento',
+      'Capital requirements surfaced for Network and Capital modules': 'Requerimientos de capital visibilizados para los módulos Red y Capital',
+      'Gap → action timeline': 'Brecha → cronograma de acción',
+      '30-60-90 DAY ACTION PLAN': 'PLAN DE ACCIÓN 30-60-90',
+      'HSE cert': 'Cert. HSE',
+      'QA system': 'Sistema QA',
+      'Legal docs': 'Docs legales',
+      'Insurance': 'Seguro',
+      'Financing': 'Financiamiento',
+      'Every gap: owner · cost · deadline': 'Cada brecha: responsable · costo · plazo',
+      'Module 04': 'Módulo 04',
+      'Connects prepared suppliers with the right buyers, certifiers, financiers, and technical partners — at the right moment in the procurement cycle.': 'Conecta proveedores preparados con compradores, certificadores, financiadores y socios técnicos adecuados en el momento correcto del ciclo de compras.',
+      'Buyer connections': 'Conexiones con compradores',
+      'EPCs and major buyers matched by category and procurement window': 'EPCs y grandes compradores vinculados por categoría y ventana de compras',
+      'Certification pathways': 'Rutas de certificación',
+      'Accredited certifiers for HSE, QA, and compliance gaps': 'Certificadores acreditados para brechas HSE, QA y cumplimiento',
+      'Technical partners': 'Socios técnicos',
+      'Implementation experts for specific capability gaps': 'Expertos de implementación para brechas específicas de capacidad',
+      'Association linkage': 'Vinculación con asociaciones',
+      'Industry bodies that accelerate homologation and visibility': 'Cámaras y asociaciones que aceleran homologación y visibilidad',
+      'Ecosystem connections': 'Conexiones de ecosistema',
+      'SUPPLIER ECOSYSTEM MAP': 'MAPA DE ECOSISTEMA',
+      'Supplier': 'Proveedor',
+      'Buyer': 'Comprador',
+      'Bank': 'Banco',
+      'Tech': 'Tecnología',
+      'partner': 'socio',
+      'Assoc.': 'Asoc.',
+      'Module 05': 'Módulo 05',
+      "Structures the financing that bridges the gap between a supplier's current state and their first major contract. Working capital, guarantees, leasing, and financial packages.": 'Estructura el financiamiento que cierra la brecha entre el estado actual de un proveedor y su primer gran contrato. Capital de trabajo, garantías, leasing y paquetes financieros.',
+      'Working capital': 'Capital de trabajo',
+      'Bridge financing from contract award to first payment': 'Financiamiento puente desde la adjudicación hasta el primer pago',
+      'Guarantees & SGR': 'Garantías y SGR',
+      'Performance bonds and surety structured per contract type': 'Cauciones y garantías estructuradas por tipo de contrato',
+      'Equipment leasing': 'Leasing de equipos',
+      'Asset financing for capability gaps requiring machinery': 'Financiamiento de activos para brechas que requieren maquinaria',
+      'Financial packages': 'Paquetes financieros',
+      'Bundled credit memo: demand signal + RIXI Score + repayment path': 'Memo crediticio integrado: señal de demanda + Score RIXI + ruta de repago',
+      'Capital structure': 'Estructura de capital',
+      'FINANCING STACK PER SUPPLIER': 'STACK FINANCIERO POR PROVEEDOR',
+      'Guarantees / SGR': 'Garantías / SGR',
+      'Tech investment': 'Inversión tech',
+      'Gap → Financed → Contract won': 'Brecha → Financiada → Contrato ganado',
+      'Module 06': 'Módulo 06',
+      'Measures what actually changed — readiness improvements, gaps closed, buyers activated, contracts won, and economic value generated in the territory.': 'Mide lo que realmente cambió: mejoras de preparación, brechas cerradas, compradores activados, contratos ganados y valor económico generado en el territorio.',
+      'Readiness delta': 'Delta de preparación',
+      'RIXI Score improvement per company over the program period': 'Mejora de Score RIXI por empresa durante el programa',
+      'Gaps closed': 'Brechas cerradas',
+      'Count and type of capability gaps resolved across the cohort': 'Cantidad y tipo de brechas de capacidades resueltas en la cohorte',
+      'Buyers activated': 'Compradores activados',
+      'EPCs and major buyers that entered procurement with RIXI suppliers': 'EPCs y grandes compradores que entraron en compras con proveedores RIXI',
+      'Economic impact': 'Impacto económico',
+      'Local value captured in MUSD — the number that justifies the program': 'Valor local capturado en MUSD: el número que justifica el programa',
+      'Cohort readiness delta': 'Delta de preparación de la cohorte',
+      'READINESS BEFORE → AFTER': 'PREPARACIÓN ANTES → DESPUÉS',
+      'Before': 'Antes',
+      'After': 'Después',
+      '● Ready': '● Listos',
+      '● Developing': '● En desarrollo',
+      '● Baseline': '● Línea base',
+      'Avg score +18pts across cohort': 'Score prom. +18 pts en la cohorte',
+      'Closes the loop': 'Cierra el ciclo',
+      'Core solutions': 'Soluciones centrales',
+      'Three Products. One Platform.': 'Tres productos. Una plataforma.',
+      "RIXI's modular architecture delivers intelligence where it matters most — ecosystems, supply chains, and capital markets.": 'La arquitectura modular de RIXI entrega inteligencia donde más importa: ecosistemas, cadenas de suministro y mercados de capital.',
+      'Ecosystem': 'Ecosistema',
+      'Map & activate industrial ecosystems': 'Mapear y activar ecosistemas industriales',
+      'Reduce supply chain risk': 'Reducir riesgo de cadena de suministro',
+      'Structure industrial financing': 'Estructurar financiamiento industrial',
+      'RIXI Ecosystem': 'RIXI Ecosystem',
+      'Start with a RIXI Cohort': 'Empezar con una Cohorte RIXI',
+      'A 12-week structured program to map, assess, and activate an entire industrial ecosystem — from opportunity scanning to financing pathways. Designed for organizations that orchestrate supplier development at scale.': 'Un programa estructurado de 12 semanas para mapear, evaluar y activar un ecosistema industrial completo: desde el escaneo de oportunidades hasta rutas de financiamiento. Diseñado para organizaciones que orquestan desarrollo de proveedores a escala.',
+      '12-week program': 'Programa de 12 semanas',
+      'Program deliverables': 'Entregables del programa',
+      'Opportunity map': 'Mapa de oportunidades',
+      'Demand by category matched to local supplier potential': 'Demanda por categoría cruzada con potencial de proveedores locales',
+      'RIXI Score by company': 'Score RIXI por empresa',
+      'Full cohort assessed against real procurement requirements': 'Cohorte completa evaluada contra requisitos reales de compra',
+      '30-60-90 roadmaps': 'Hojas de ruta 30-60-90',
+      'Per-company action plans with owners, costs, and timelines': 'Planes de acción por empresa con responsables, costos y plazos',
+      'Buyer map': 'Mapa de compradores',
+      'Shortlisted EPCs and major buyers matched by category': 'EPCs y grandes compradores preseleccionados por categoría',
+      'Financing opportunities': 'Oportunidades de financiamiento',
+      'Working capital and guarantee pathways per eligible supplier': 'Rutas de capital de trabajo y garantías por proveedor elegible',
+      'Impact dashboard': 'Tablero de impacto',
+      'Aggregated readiness delta and economic value captured': 'Delta agregado de preparación y valor económico capturado',
+      'Designed for': 'Diseñado para',
+      'Industry associations': 'Asociaciones industriales',
+      'Industrial parks': 'Parques industriales',
+      'Buyers & EPCs': 'Compradores y EPCs',
+      'Corporate sponsors': 'Sponsors corporativos',
+      'Sectors covered': 'Sectores cubiertos',
+      '🏗 Civil & Earthmoving': '🏗 Civil y movimiento de suelos',
+      'Modules activated': 'Módulos activados',
+      'Evaluate a RIXI Cohort →': 'Evaluar una Cohorte RIXI →',
+      'Reduce supply chain risk in major projects': 'Reducir riesgo de suministro en grandes proyectos',
+      'Supplier intelligence, risk assessment, and qualification pathways — built for EPCs and major buyers who need local supply coverage before procurement windows close.': 'Inteligencia de proveedores, evaluación de riesgo y rutas de calificación para EPCs y grandes compradores que necesitan cobertura local antes de que cierren las ventanas de compra.',
+      'Supplier intelligence': 'Inteligencia de proveedores',
+      'Coverage analysis': 'Análisis de cobertura',
+      'Supply-to-demand ratio by category — where the gaps are': 'Ratio oferta-demanda por categoría: dónde están las brechas',
+      'Risk assessment': 'Evaluación de riesgo',
+      'Concentration risk, HSE flags, and qualification blockers per category': 'Riesgo de concentración, alertas HSE y bloqueos de calificación por categoría',
+      'Qualification pathways': 'Rutas de calificación',
+      'Development plans for critical suppliers before RFP opens': 'Planes de desarrollo para proveedores críticos antes de que abra el RFP',
+      'Supply chain visibility': 'Visibilidad de cadena de suministro',
+      'Continuous signal monitoring on vendor readiness and gaps': 'Monitoreo continuo de señales sobre preparación y brechas de proveedores',
+      'Major buyers': 'Grandes compradores',
+      'Tier 1 suppliers': 'Proveedores Tier 1',
+      'Tier 2 suppliers': 'Proveedores Tier 2',
+      'Structure financing for industrial readiness': 'Estructurar financiamiento para la preparación industrial',
+      'Working capital, guarantees, and financial packages built on RIXI Score data — giving banks and sponsors a demand-grounded case for financing industrial suppliers before the procurement window closes.': 'Capital de trabajo, garantías y paquetes financieros construidos sobre datos de Score RIXI, dando a bancos y sponsors un caso basado en demanda para financiar proveedores industriales antes de que cierre la ventana de compras.',
+      'Financeable pipeline': 'Pipeline financiable',
+      'Pre-scored supplier database with verified demand exposure': 'Base de proveedores precalificados con exposición a demanda verificada',
+      'Performance bonds and surety mapped per contract type': 'Cauciones y garantías mapeadas por tipo de contrato',
+      'Credit memo inputs': 'Insumos para memo crediticio',
+      'Demand signal + RIXI Score + gap roadmap + repayment path': 'Señal de demanda + Score RIXI + hoja de ruta de brechas + ruta de repago',
+      'Banks': 'Bancos',
+      'Financial institutions': 'Instituciones financieras',
+      'Viable suppliers': 'Proveedores viables',
+      'Identify Financeable Cases →': 'Identificar casos financiables →',
+      'Methodology & validation': 'Metodología y validación',
+      "How the Score Is Built — and How It's Guaranteed": 'Cómo se construye el Score y cómo se garantiza',
+      'The RIXI Score evaluates readiness against a specific commercial opportunity. AI accelerates the process. Senior experts validate every output.': 'El Score RIXI evalúa preparación frente a una oportunidad comercial específica. La IA acelera el proceso. Expertos senior validan cada entregable.',
+      'The RIXI Score evaluates supplier readiness against a': 'El Score RIXI evalúa la preparación del proveedor frente a una',
+      'specific commercial opportunity': 'oportunidad comercial específica',
+      '— not a generic checklist. It reduces uncertainty and prioritizes preparation before the procurement window closes.': ', no una lista genérica. Reduce incertidumbre y prioriza la preparación antes de que cierre la ventana de compras.',
+      'Dimension': 'Dimensión',
+      'Weight': 'Peso',
+      'Technical Capability': 'Capacidad técnica',
+      'Quality & Traceability': 'Calidad y trazabilidad',
+      'Finance & Guarantees': 'Finanzas y garantías',
+      'Industry Experience': 'Experiencia industrial',
+      'Legal Documentation': 'Documentación legal',
+      'Logistics': 'Logística',
+      'ESG & Compliance': 'ESG y cumplimiento',
+      'Digitalization': 'Digitalización',
+      'The RIXI Score does not replace procurement or qualification decisions. It reduces uncertainty and prioritizes preparation.': 'El Score RIXI no reemplaza decisiones de compra o calificación. Reduce incertidumbre y prioriza preparación.',
+      'Ready for RFI / RFP': 'Listo para RFI / RFP',
+      'Auditable': 'Auditable',
+      'Prequalifiable': 'Precalificable',
+      'Documented': 'Documentado',
+      'Registered': 'Registrado',
+      'AI Accelerates': 'La IA acelera',
+      'Machine': 'Máquina',
+      'Research & data normalization': 'Investigación y normalización de datos',
+      'Document review at scale': 'Revisión documental a escala',
+      'Gap detection across dimensions': 'Detección de brechas por dimensión',
+      'Draft roadmap generation': 'Generación de borradores de hoja de ruta',
+      'Automated reporting': 'Reportes automatizados',
+      'Continuous signal monitoring': 'Monitoreo continuo de señales',
+      'Experts Validate': 'Los expertos validan',
+      'Human': 'Humano',
+      'Final score approval': 'Aprobación final del score',
+      'Critical gap assessment': 'Evaluación de brechas críticas',
+      'Operational risk judgment': 'Criterio de riesgo operativo',
+      'Roadmap feasibility review': 'Revisión de factibilidad de la hoja de ruta',
+      'Technical quality assurance': 'Aseguramiento de calidad técnica',
+      'Data usage governance': 'Gobernanza de uso de datos',
+      'AI accelerates.': 'La IA acelera.',
+      'Experts validate.': 'Los expertos validan.',
+      'Data creates the moat. Impact enables scale.': 'Los datos crean la ventaja. El impacto habilita escala.',
+      'Governance': 'Gobernanza',
+      'Trust & Data Principles': 'Principios de confianza y datos',
+      'RIXI operates with a clear set of principles on how data is used, what we commit to, and where the limits of our role begin.': 'RIXI opera con principios claros sobre cómo se usan los datos, qué compromisos asumimos y dónde empiezan los límites de nuestro rol.',
+      'Data Protection': 'Protección de datos',
+      'Company-level information remains confidential. Only aggregated and anonymized insights are shared unless explicitly authorized.': 'La información a nivel empresa permanece confidencial. Solo se comparten insights agregados y anonimizados salvo autorización explícita.',
+      'No Contract Guarantees': 'Sin garantías de contrato',
+      'RIXI prepares suppliers and reduces risk. It does not guarantee contracts, financing, or vendor qualification. Decisions remain with buyers.': 'RIXI prepara proveedores y reduce riesgo. No garantiza contratos, financiamiento ni calificación como proveedor. Las decisiones permanecen en los compradores.',
+      'Expert Validation': 'Validación experta',
+      'All assessments and deliverables are reviewed by senior industrial experts before delivery. AI accelerates; humans decide.': 'Todas las evaluaciones y entregables son revisados por expertos industriales senior antes de la entrega. La IA acelera; las personas deciden.',
+      'Get started': 'Comenzar',
+      'Transform Investment Opportunities': 'Transformar oportunidades de inversión',
+      'into Real Industrial Capacity': 'en capacidad industrial real',
+      'Tell us who you are and what challenge you need to solve. RIXI converts that challenge into intelligence, score, roadmap, and action.': 'Cuéntanos quién eres y qué desafío necesitas resolver. RIXI convierte ese desafío en inteligencia, score, hoja de ruta y acción.',
+      'RIXI Platform': 'Plataforma RIXI',
+      'Center for the Industrial Revolution': 'Centro para la Revolución Industrial',
+      'Participation in RIXI programs does not guarantee contracts, financing, procurement awards, or vendor qualification. RIXI provides intelligence, diagnostics, preparation, connectivity, and impact measurement subject to available information, expert validation, and third-party decision criteria.': 'La participación en programas RIXI no garantiza contratos, financiamiento, adjudicaciones de compra ni calificación como proveedor. RIXI provee inteligencia, diagnóstico, preparación, conectividad y medición de impacto sujeto a la información disponible, validación experta y criterios de decisión de terceros.'
+    },
+    attrs: {
+      'aria-label': {
+        'Language selector': 'Selector de idioma'
+      },
+      placeholder: {
+        '🔍  Buscar proyectos...': '🔍  Buscar proyectos...'
+      }
+    }
+  }
+};
+
+const originalTextNodes = new WeakMap();
+const originalAttrs = new WeakMap();
+
+function normalizeI18nText(value) {
+  return value.replace(/\s+/g, ' ').trim();
+}
+
+function translatedNodeValue(original, lang) {
+  if (lang === 'en') return original;
+
+  const key = normalizeI18nText(original);
+  const translated = I18N[lang]?.text[key];
+  if (!translated) return original;
+
+  const leading = original.match(/^\s*/)?.[0] || '';
+  const trailing = original.match(/\s*$/)?.[0] || '';
+  return `${leading}${translated}${trailing}`;
+}
+
+function applyLanguage(lang) {
+  const targetLang = lang === 'es' ? 'es' : 'en';
+  document.documentElement.lang = targetLang;
+  document.title = targetLang === 'es' ? I18N.es.title : 'RIXI Platform — Industrial Intelligence by C4IR';
+
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      const parent = node.parentElement;
+      if (!parent || parent.closest('script, style')) return NodeFilter.FILTER_REJECT;
+      return normalizeI18nText(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+    }
+  });
+
+  let node = walker.nextNode();
+  while (node) {
+    if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+    node.nodeValue = translatedNodeValue(originalTextNodes.get(node), targetLang);
+    node = walker.nextNode();
+  }
+
+  document.querySelectorAll('[placeholder], [aria-label], [title], [alt]').forEach((el) => {
+    ['placeholder', 'aria-label', 'title', 'alt'].forEach((attr) => {
+      if (!el.hasAttribute(attr)) return;
+      if (!originalAttrs.has(el)) originalAttrs.set(el, {});
+      const saved = originalAttrs.get(el);
+      if (!saved[attr]) saved[attr] = el.getAttribute(attr);
+      const original = saved[attr];
+      const key = normalizeI18nText(original);
+      const translated = targetLang === 'es' ? I18N.es.attrs[attr]?.[key] : null;
+      el.setAttribute(attr, translated || original);
+    });
+  });
+
+  document.querySelectorAll('.lang-btn').forEach((button) => {
+    const active = button.dataset.lang === targetLang;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+
+  try {
+    localStorage.setItem('rixi-lang', targetLang);
+  } catch {}
+}
+
+document.querySelectorAll('.lang-btn').forEach((button) => {
+  button.addEventListener('click', () => applyLanguage(button.dataset.lang));
+});
+
+let savedLang = 'en';
+try {
+  savedLang = localStorage.getItem('rixi-lang') || 'en';
+} catch {}
+applyLanguage(savedLang);
+
 /* ── Nav scroll ─────────────────────── */
 const nav = document.getElementById('nav');
 window.addEventListener('scroll', () => nav.classList.toggle('up', scrollY > 40), {passive:true});
