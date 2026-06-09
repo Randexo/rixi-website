@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RIXI Platform — Industrial Intelligence by C4IR</title>
+<style>
+/* ── TOKENS ─────────────────────────────── */
+:root {
+  --bg:    #ffffff;
+  --bg2:   #f8fafc;
+  --bg3:   #f1f5f9;
+  --card:  #ffffff;
+  --border:#e2e8f0;
+  --ink:   #0f172a;
+  --ink2:  #334155;
+  --ink3:  #64748b;
+  --ink4:  #94a3b8;
+  --blue:  #2563eb;
+  --blue-bg:#eff6ff;
+  --blue-b: #bfdbfe;
+  --green: #16a34a;
+  --green-bg:#f0fdf4;
+  --sh-xs: 0 1px 2px rgba(15,23,42,.06);
+  --sh-sm: 0 1px 3px rgba(15,23,42,.06),0 2px 8px rgba(15,23,42,.04);
+  --sh:    0 4px 16px rgba(15,23,42,.07),0 1px 3px rgba(15,23,42,.04);
+  --sh-lg: 0 20px 60px rgba(15,23,42,.1),0 4px 16px rgba(15,23,42,.06);
+  --sh-xl: 0 40px 100px rgba(15,23,42,.14),0 8px 24px rgba(15,23,42,.07);
+  --r: 12px;
+  --rl: 18px;
+  --font: Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+
+/* ── RESET ──────────────────────────────── */
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0 }
+html { scroll-behavior:smooth }
+body { font-family:var(--font); background:var(--bg); color:var(--ink); font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased }
+a { color:inherit; text-decoration:none }
+ul { list-style:none }
+button { font:inherit; cursor:pointer; border:0; background:0 }
+
+/* ── TYPE ───────────────────────────────── */
+h1 { font-size:clamp(2.8rem,5.5vw,5rem); font-weight:900; line-height:1.03; letter-spacing:-.04em; color:var(--ink) }
+h2 { font-size:clamp(2rem,3.2vw,3rem); font-weight:800; line-height:1.08; letter-spacing:-.03em; color:var(--ink) }
+h3 { font-size:1.1rem; font-weight:700; line-height:1.2; color:var(--ink) }
+h4 { font-size:.95rem; font-weight:700; color:var(--ink) }
+p  { color:var(--ink3); line-height:1.7 }
+.eyebrow { font-size:.7rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--blue) }
+
+/* ── LAYOUT ─────────────────────────────── */
+.wrap { max-width:1160px; margin:0 auto; padding:0 28px }
+section { padding:112px 0 }
+.sh { text-align:center; margin-bottom:68px }
+.sh .eyebrow { margin-bottom:12px }
+.sh h2 { margin-bottom:18px }
+.sh > p { max-width:540px; margin:0 auto; font-size:1.05rem }
+
+/* ── BUTTONS ────────────────────────────── */
+.btn { display:inline-flex; align-items:center; gap:8px; font-weight:700; border-radius:10px; transition:all .18s; font-size:.93rem; white-space:nowrap }
+.btn-p { padding:13px 26px; background:var(--blue); color:#fff; box-shadow:0 2px 12px rgba(37,99,235,.3) }
+.btn-p:hover { background:#1d4ed8; transform:translateY(-1px); box-shadow:0 6px 20px rgba(37,99,235,.36) }
+.btn-s { padding:12px 24px; border:1.5px solid var(--border); color:var(--ink2) }
+.btn-s:hover { border-color:var(--blue); color:var(--blue); background:var(--blue-bg) }
+.btn-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+
+/* ── SCROLL ANIMATIONS ──────────────────── */
+[data-reveal] { opacity:0; transform:translateY(28px); transition:opacity .6s ease, transform .6s ease }
+[data-reveal].visible { opacity:1; transform:translateY(0) }
+[data-reveal-delay="1"] { transition-delay:.08s }
+[data-reveal-delay="2"] { transition-delay:.16s }
+[data-reveal-delay="3"] { transition-delay:.24s }
+[data-reveal-delay="4"] { transition-delay:.32s }
+[data-reveal-delay="5"] { transition-delay:.40s }
+[data-reveal-delay="6"] { transition-delay:.48s }
+
+/* ── NAV ────────────────────────────────── */
+#nav {
+  position:fixed; top:0; left:0; right:0; z-index:200;
+  padding:16px 0; transition:all .28s;
+  background:rgba(255,255,255,0);
+}
+#nav.up {
+  background:rgba(255,255,255,.88);
+  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  box-shadow:var(--sh-xs);
+}
+.nav-in { display:flex; align-items:center; justify-content:space-between }
+.brand { display:flex; align-items:center; gap:10px }
+.bmark { width:32px; height:32px; background:var(--blue); border-radius:8px; display:grid; place-items:center; font-size:15px; font-weight:900; color:#fff }
+.bname { font-size:1rem; font-weight:900; letter-spacing:-.02em }
+.bnote { font-size:.62rem; color:var(--ink4); padding:2px 7px; border:1px solid var(--border); border-radius:4px; text-transform:uppercase; letter-spacing:.06em }
+.nl { display:flex; align-items:center; gap:2px }
+.nl a { padding:8px 14px; border-radius:8px; color:var(--ink3); font-size:.87rem; font-weight:600; transition:all .15s }
+.nl a:hover { color:var(--ink); background:var(--bg2) }
+.nl .nc { background:var(--blue)!important; color:#fff!important; padding:9px 20px!important; box-shadow:0 2px 10px rgba(37,99,235,.28) }
+.nl .nc:hover { background:#1d4ed8!important }
+
+/* ── HERO ───────────────────────────────── */
+#hero {
+  min-height:100vh; display:flex; flex-direction:column; justify-content:center;
+  position:relative; overflow:hidden; padding:130px 0 90px;
+}
+.hero-bg {
+  position:absolute; inset:0; z-index:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(37,99,235,.055) 0%, transparent 60%),
+    #ffffff;
+}
+.hero-grid {
+  position:absolute; inset:0; z-index:1;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size:56px 56px;
+  mask-image:radial-gradient(ellipse 90% 80% at 50% 0%, black 30%, transparent 80%);
+  opacity:.5;
+}
+.hero-c { position:relative; z-index:2 }
+.hbadge {
+  display:inline-flex; align-items:center; gap:8px; padding:6px 14px;
+  border:1px solid var(--blue-b); border-radius:999px; background:var(--blue-bg); margin-bottom:28px;
+}
+.hbadge span { font-size:.7rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--blue) }
+.hbadge .dot { width:6px; height:6px; border-radius:50%; background:var(--blue); flex-shrink:0 }
+#hero h1 { max-width:820px; margin-bottom:22px }
+#hero h1 .hl { color:var(--blue) }
+.h-sub { max-width:560px; font-size:1.1rem; color:var(--ink2); margin-bottom:12px; line-height:1.65 }
+.h-supp { max-width:620px; font-size:.95rem; color:var(--ink3); margin-bottom:38px }
+.h-focus {
+  display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  margin-top:22px; padding-top:22px; border-top:1px solid var(--border);
+}
+.h-focus .fl { font-size:.7rem; color:var(--ink4); font-weight:700; text-transform:uppercase; letter-spacing:.07em }
+.h-focus .tags { display:flex; gap:7px; flex-wrap:wrap }
+.h-focus .tag { padding:4px 12px; border:1px solid var(--border); border-radius:999px; font-size:.78rem; color:var(--ink3); font-weight:600; background:white }
+
+/* ── TOOL MOCKUP ────────────────────────── */
+.hero-screen {
+  margin-top:80px; position:relative;
+}
+.hero-screen::before {
+  content:''; position:absolute; bottom:-40px; left:10%; right:10%;
+  height:80px;
+  background:radial-gradient(ellipse at 50% 100%, rgba(37,99,235,.12), transparent 70%);
+  filter:blur(20px);
+}
+.screen-wrap {
+  position:relative;
+  background:#0d1829; border-radius:16px;
+  border:1px solid rgba(255,255,255,.08);
+  box-shadow:var(--sh-xl), 0 0 0 1px rgba(37,99,235,.08);
+  overflow:hidden;
+}
+.screen-bar {
+  display:flex; align-items:center; gap:7px; padding:12px 18px;
+  background:#080f1c; border-bottom:1px solid rgba(255,255,255,.06);
+}
+.sd { width:10px; height:10px; border-radius:50% }
+.surl {
+  flex:1; margin-left:12px; background:rgba(255,255,255,.06); border-radius:5px;
+  padding:5px 14px; font-size:.72rem; color:#64748b; font-family:monospace;
+}
+.smock { padding:18px }
+
+/* kpis */
+.sk-row { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px }
+.sk { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07); border-radius:10px; padding:13px 16px }
+.sk.blue-k { border-color:rgba(37,99,235,.35); background:rgba(37,99,235,.1) }
+.sk .skl { font-size:.6rem; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:#64748b }
+.sk .skv { font-size:1.45rem; font-weight:900; color:#fff; margin-top:3px; letter-spacing:-.03em }
+.sk.blue-k .skv { color:#60a5fa }
+.sk .sks { font-size:.65rem; color:#475569; margin-top:2px }
+
+/* tabs */
+.stabs { display:flex; gap:1px; border-bottom:1px solid rgba(255,255,255,.07); margin-bottom:14px }
+.stab { padding:8px 14px; font-size:.77rem; font-weight:700; color:#475569; border-radius:6px 6px 0 0; border-bottom:2px solid transparent }
+.stab.on { color:#60a5fa; border-bottom-color:#3b82f6; background:rgba(37,99,235,.1) }
+
+/* filters */
+.sfil { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; align-items:center }
+.sfil input { flex:1; min-width:160px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.09); border-radius:7px; padding:6px 12px; font-size:.75rem; color:#94a3b8; outline:none; font-family:var(--font) }
+.sfil select { padding:6px 12px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.09); border-radius:7px; font-size:.74rem; color:#94a3b8; cursor:pointer }
+.scount { font-size:.7rem; color:#475569; margin-bottom:8px }
+
+/* table */
+.stw { overflow-x:auto }
+.stable { width:100%; border-collapse:collapse }
+.stable th { padding:8px 10px; font-size:.6rem; font-weight:800; text-transform:uppercase; letter-spacing:.07em; color:#475569; border-bottom:1px solid rgba(255,255,255,.07); background:rgba(255,255,255,.025); text-align:left; white-space:nowrap }
+.stable td { padding:9px 10px; border-bottom:1px solid rgba(255,255,255,.03); font-size:.76rem; color:#94a3b8; vertical-align:middle; white-space:nowrap }
+.stable tbody tr:hover td { background:rgba(255,255,255,.025) }
+.stable .pn { font-weight:700; color:#e2e8f0 }
+.stable .ps { font-size:.64rem; color:#475569; font-weight:400 }
+.sbg { display:inline-flex; align-items:center; justify-content:center; width:34px; height:24px; border-radius:5px; font-size:.7rem; font-weight:900 }
+.sbg.h { background:rgba(34,197,94,.14); color:#4ade80 }
+.sbg.m { background:rgba(245,158,11,.12); color:#fbbf24 }
+.vbg { display:inline-block; padding:2px 8px; border-radius:4px; font-size:.67rem; font-weight:800 }
+.vbg.la { background:rgba(59,130,246,.14); color:#60a5fa }
+.vbg.ab { background:rgba(34,197,94,.12); color:#4ade80 }
+.vbg.ce { background:rgba(239,68,68,.1); color:#f87171 }
+.vtg { display:inline-block; padding:2px 7px; border-radius:4px; font-size:.67rem; background:rgba(255,255,255,.07); color:#94a3b8 }
+
+/* ── STATS STRIP ────────────────────────── */
+#stats { padding:0; background:var(--bg) }
+.stats-inner {
+  border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+  display:grid; grid-template-columns:repeat(4,1fr);
+}
+.stat-item {
+  padding:40px 32px; text-align:center;
+  border-right:1px solid var(--border);
+  transition:background .2s;
+}
+.stat-item:last-child { border-right:0 }
+.stat-item:hover { background:var(--bg2) }
+.stat-num { font-size:2.6rem; font-weight:900; letter-spacing:-.04em; color:var(--ink); line-height:1 }
+.stat-num sup { font-size:1.2rem; vertical-align:super }
+.stat-label { font-size:.8rem; color:var(--ink4); margin-top:8px; font-weight:600 }
+
+/* ── PROBLEM ────────────────────────────── */
+#problem { background:var(--bg2) }
+.p-diagram-wrap { margin:48px 0 0; overflow-x:auto }
+.p-diagram-wrap svg { min-width:560px; width:100%; height:auto }
+
+/* ── SOLUTIONS ──────────────────────────── */
+#solutions { background:var(--bg) }
+
+/* ── SOLUTIONS NEW LAYOUT ── */
+.s-layout { display:grid; grid-template-columns:280px 1fr; gap:0; min-height:520px; border:1px solid var(--border); border-radius:var(--rl); overflow:hidden; box-shadow:var(--sh) }
+
+/* Left list */
+.s-list { background:var(--bg2); border-right:1px solid var(--border); display:flex; flex-direction:column }
+.s-tab {
+  display:flex; align-items:center; gap:14px; padding:20px 24px;
+  cursor:pointer; transition:all .18s; position:relative;
+  border-bottom:1px solid var(--border); user-select:none;
+}
+.s-tab:last-child { border-bottom:0 }
+.s-tab::before {
+  content:''; position:absolute; left:0; top:0; bottom:0; width:3px;
+  background:var(--blue); transform:scaleX(0); transform-origin:left; transition:transform .2s;
+}
+.s-tab:hover { background:var(--bg3) }
+.s-tab.active { background:white }
+.s-tab.active::before { transform:scaleX(1) }
+.s-tab-ico { width:36px; height:36px; background:var(--blue-bg); border-radius:9px; display:grid; place-items:center; font-size:1.1rem; flex-shrink:0; transition:all .18s }
+.s-tab.active .s-tab-ico { background:var(--blue); filter:grayscale(0) }
+.s-tab-name { font-size:.88rem; font-weight:700; color:var(--ink3); line-height:1.3; transition:color .18s }
+.s-tab.active .s-tab-name { color:var(--ink) }
+.s-tab:hover .s-tab-name { color:var(--ink2) }
+.s-tab-arr { margin-left:auto; color:var(--ink4); font-size:.7rem; opacity:0; transition:opacity .18s }
+.s-tab.active .s-tab-arr { opacity:1; color:var(--blue) }
+
+/* Right panel */
+.s-panel { display:none; padding:48px 52px; flex-direction:column; justify-content:space-between; gap:32px; animation:fadePanel .25s ease }
+.s-panel.active { display:flex }
+@keyframes fadePanel { from { opacity:0; transform:translateX(10px) } to { opacity:1; transform:translateX(0) } }
+
+.s-panel-top {}
+.s-panel-eyebrow { font-size:.68rem; font-weight:900; letter-spacing:.12em; text-transform:uppercase; color:var(--blue); margin-bottom:10px }
+.s-panel-q { font-size:1.35rem; font-weight:800; color:var(--ink); line-height:1.25; margin-bottom:12px; letter-spacing:-.02em }
+.s-panel-sub { font-size:.95rem; color:var(--ink3); line-height:1.7; margin-bottom:28px; max-width:520px }
+
+.s-panel-body { display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:start }
+.s-panel-caps {}
+.s-panel-caps-title { font-size:.65rem; font-weight:900; text-transform:uppercase; letter-spacing:.1em; color:var(--ink4); margin-bottom:14px }
+.s-panel-caps ul { display:grid; gap:12px }
+.s-panel-caps li { display:flex; gap:10px; align-items:flex-start; font-size:.88rem; color:var(--ink2); line-height:1.5 }
+.s-panel-caps li .cap-dot { width:6px; height:6px; background:var(--blue); border-radius:50%; flex-shrink:0; margin-top:7px }
+.s-panel-caps li strong { display:block; font-weight:700; color:var(--ink); font-size:.88rem }
+.s-panel-caps li span { display:block; font-size:.8rem; color:var(--ink3); margin-top:1px }
+
+.s-panel-vis { display:flex; flex-direction:column; gap:16px }
+.s-vis-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r); padding:20px; box-shadow:var(--sh-xs) }
+.s-vis-card svg { width:100%; height:auto }
+
+.s-panel-cta { display:inline-flex; align-items:center; gap:8px; padding:12px 22px; background:var(--blue); color:#fff; border-radius:10px; font-weight:700; font-size:.88rem; transition:all .18s; box-shadow:0 2px 12px rgba(37,99,235,.28); width:fit-content; margin-top:4px }
+.s-panel-cta:hover { background:#1d4ed8; transform:translateY(-1px); box-shadow:0 6px 20px rgba(37,99,235,.36) }
+
+@media(max-width:980px){
+  .s-layout { grid-template-columns:220px 1fr }
+  .s-panel { padding:32px 32px }
+  .s-panel-body { grid-template-columns:1fr }
+}
+@media(max-width:640px){
+  .s-layout { grid-template-columns:1fr }
+  .s-list { flex-direction:row; overflow-x:auto; border-right:0; border-bottom:1px solid var(--border) }
+  .s-tab { flex-direction:column; gap:6px; padding:14px 16px; border-bottom:0; border-right:1px solid var(--border); min-width:100px; text-align:center }
+  .s-tab:last-child { border-right:0 }
+  .s-tab::before { top:auto; bottom:0; left:0; right:0; width:auto; height:3px; transform:scaleY(0); transform-origin:bottom }
+  .s-tab.active::before { transform:scaleY(1) }
+  .s-tab-arr { display:none }
+  .s-panel { padding:28px 22px }
+}
+
+/* ── METHODOLOGY ────────────────────────── */
+#methodology { background:var(--bg2) }
+.meth-wrap { display:grid; grid-template-columns:220px 1fr; border:1px solid var(--border); border-radius:var(--rl); overflow:hidden; box-shadow:var(--sh) }
+.meth-list { background:var(--bg2); border-right:1px solid var(--border); display:flex; flex-direction:column }
+.meth-item { display:flex; align-items:center; gap:12px; padding:16px 20px; cursor:pointer; border-bottom:1px solid var(--border); position:relative; transition:background .15s; user-select:none }
+.meth-item:last-child { border-bottom:0 }
+.meth-item::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--blue); transform:scaleX(0); transform-origin:left; transition:transform .2s }
+.meth-item:hover { background:var(--bg3) }
+.meth-item.active { background:var(--card) }
+.meth-item.active::before { transform:scaleX(1) }
+.meth-num { font-size:.7rem; font-weight:700; color:var(--ink4); min-width:20px }
+.meth-item.active .meth-num { color:var(--blue) }
+.meth-ico { font-size:1.1rem; flex-shrink:0 }
+.meth-label { font-size:.85rem; font-weight:700; color:var(--ink3); line-height:1.3 }
+.meth-item.active .meth-label { color:var(--ink) }
+.meth-item:hover .meth-label { color:var(--ink2) }
+.meth-arr { margin-left:auto; font-size:.65rem; color:var(--ink4); opacity:0; transition:opacity .15s }
+.meth-item.active .meth-arr { opacity:1; color:var(--blue) }
+.meth-panel { display:none; padding:36px 40px; flex-direction:column; gap:24px; animation:mfade .22s ease }
+.meth-panel.active { display:flex }
+@keyframes mfade { from{opacity:0;transform:translateX(8px)} to{opacity:1;transform:translateX(0)} }
+.mp-eyebrow { font-size:.65rem; font-weight:900; letter-spacing:.12em; text-transform:uppercase; color:var(--blue) }
+.mp-title { font-size:1.35rem; font-weight:800; color:var(--ink); margin:6px 0 0; letter-spacing:-.02em }
+.mp-desc { font-size:.95rem; color:var(--ink3); line-height:1.7; margin:0 }
+.mp-body { display:grid; grid-template-columns:1fr minmax(200px,260px); gap:28px; align-items:center }
+.mp-chart-col { display:flex; flex-direction:column; align-items:center; justify-content:center }
+.mp-footer { margin-top:20px; padding-top:18px; border-top:1px solid var(--border); display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+.mp-footer-label { font-size:.65rem; font-weight:900; text-transform:uppercase; letter-spacing:.08em; color:var(--ink4); white-space:nowrap }
+.mp-caps-title { font-size:.65rem; font-weight:900; text-transform:uppercase; letter-spacing:.09em; color:var(--ink4); margin-bottom:12px }
+.mp-caps { display:grid; gap:10px }
+.mp-cap { display:flex; gap:10px; align-items:flex-start }
+.mp-cap-dot { width:5px; height:5px; background:var(--blue); border-radius:50%; flex-shrink:0; margin-top:7px }
+.mp-cap-text strong { display:block; font-size:.85rem; font-weight:700; color:var(--ink) }
+.mp-cap-text span { display:block; font-size:.78rem; color:var(--ink3); margin-top:1px }
+.mp-ctx { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r); padding:14px 16px }
+.mp-ctx-label { font-size:.65rem; font-weight:900; text-transform:uppercase; letter-spacing:.08em; color:var(--ink4); margin-bottom:6px }
+.mp-ctx-text { font-size:.83rem; color:var(--ink3); line-height:1.5 }
+.mp-chain { display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:14px }
+.mp-chain-step { padding:3px 9px; background:var(--card); border:1px solid var(--border); border-radius:5px; font-size:.72rem; color:var(--ink3) }
+.mp-chain-step.cur { background:var(--blue-bg); border-color:var(--blue-b); color:var(--blue); font-weight:700 }
+.mp-chain-sep { font-size:.65rem; color:var(--ink4) }
+.mp-cta { display:inline-flex; align-items:center; gap:6px; padding:10px 18px; background:var(--blue-bg); border:1px solid var(--blue-b); border-radius:10px; font-size:.85rem; font-weight:700; color:var(--blue); cursor:pointer; transition:all .15s; width:fit-content; text-decoration:none }
+.mp-cta:hover { background:var(--blue); color:#fff; border-color:var(--blue) }
+@media(max-width:780px){ .meth-wrap { grid-template-columns:1fr } .meth-list { flex-direction:row; overflow-x:auto; border-right:0; border-bottom:1px solid var(--border) } .meth-item { flex-direction:column; gap:5px; padding:12px 14px; border-bottom:0; border-right:1px solid var(--border); min-width:80px; text-align:center; font-size:.75rem } .meth-item:last-child{border-right:0} .meth-item::before{top:auto;bottom:0;left:0;right:0;width:auto;height:3px;transform:scaleY(0);transform-origin:bottom} .meth-item.active::before{transform:scaleY(1)} .meth-arr{display:none} .meth-panel{padding:24px 20px} .mp-body{grid-template-columns:1fr} }
+
+/* ── COHORT ─────────────────────────────── */
+#cohort { background:var(--bg) }
+.c-box {
+  background:linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+  border:1px solid var(--blue-b); border-radius:var(--rl);
+  padding:52px; position:relative; overflow:hidden;
+  box-shadow:var(--sh);
+}
+.c-box::after {
+  content:''; position:absolute; top:-120px; right:-80px;
+  width:360px; height:360px; border-radius:50%;
+  background:radial-gradient(circle, rgba(37,99,235,.07), transparent 65%);
+  pointer-events:none;
+}
+.c-in { display:grid; grid-template-columns:1fr 1fr; gap:52px; align-items:start }
+.c-wk { display:inline-flex; align-items:center; gap:7px; padding:5px 14px; background:var(--blue-bg); border:1px solid var(--blue-b); border-radius:999px; margin-bottom:18px }
+.c-wk span { font-size:.7rem; font-weight:900; color:var(--blue); letter-spacing:.08em; text-transform:uppercase }
+.c-box h3 { font-size:1.9rem; font-weight:900; letter-spacing:-.03em; margin-bottom:14px }
+.c-box > div > p { color:var(--ink3); margin-bottom:22px; font-size:.96rem }
+.c-flow { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:20px 0 }
+.c-fs { padding:7px 12px; background:white; border:1px solid var(--border); border-radius:7px; font-size:.78rem; font-weight:700; color:var(--ink2); box-shadow:var(--sh-xs) }
+.c-fa { color:var(--blue); font-size:.9rem; font-weight:900 }
+.c-for { margin:20px 0 26px }
+.c-for .cfl { font-size:.67rem; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:var(--ink4); margin-bottom:8px }
+.c-for ul { display:flex; flex-wrap:wrap; gap:6px }
+.c-for li { padding:5px 11px; background:white; border:1px solid var(--border); border-radius:6px; font-size:.8rem; color:var(--ink3); box-shadow:var(--sh-xs) }
+.d-head { font-size:.68rem; font-weight:900; text-transform:uppercase; letter-spacing:.09em; color:var(--ink4); margin-bottom:14px }
+.d-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px }
+.d-item { display:flex; align-items:flex-start; gap:9px; font-size:.84rem; color:var(--ink2); line-height:1.4 }
+.d-item::before { content:'✓'; color:var(--green); font-weight:900; flex-shrink:0; margin-top:1px }
+
+/* ── PRODUCTS ───────────────────────────── */
+#products { background:var(--bg) }
+.prod-wrap { display:grid; grid-template-columns:220px 1fr; border:1px solid var(--border); border-radius:var(--rl); overflow:hidden; box-shadow:var(--sh) }
+.prod-list { background:var(--bg2); border-right:1px solid var(--border); display:flex; flex-direction:column }
+.prod-tab { display:flex; align-items:center; gap:14px; padding:24px 20px; cursor:pointer; border-bottom:1px solid var(--border); position:relative; transition:background .15s; user-select:none; flex:1 }
+.prod-tab:last-child { border-bottom:0 }
+.prod-tab::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--blue); transform:scaleX(0); transform-origin:left; transition:transform .2s }
+.prod-tab:hover { background:var(--bg3) }
+.prod-tab.active { background:var(--card) }
+.prod-tab.active::before { transform:scaleX(1) }
+.prod-tab-ico { font-size:1.4rem; flex-shrink:0 }
+.prod-tab-info {}
+.prod-tab-tag { font-size:.65rem; font-weight:900; letter-spacing:.1em; text-transform:uppercase; color:var(--blue); margin-bottom:3px }
+.prod-tab-name { font-size:.88rem; font-weight:700; color:var(--ink3); line-height:1.3 }
+.prod-tab.active .prod-tab-name { color:var(--ink) }
+.prod-tab-arr { margin-left:auto; font-size:.65rem; color:var(--ink4); opacity:0; transition:opacity .15s; flex-shrink:0 }
+.prod-tab.active .prod-tab-arr { opacity:1; color:var(--blue) }
+
+.prod-panel { display:none; padding:40px 48px; flex-direction:column; gap:28px; animation:ppfade .22s ease }
+.prod-panel.active { display:flex }
+@keyframes ppfade { from{opacity:0;transform:translateX(8px)} to{opacity:1;transform:translateX(0)} }
+
+.pp-top-row { display:grid; grid-template-columns:1fr auto; gap:24px; align-items:start }
+.pp-eyebrow { font-size:.65rem; font-weight:900; letter-spacing:.12em; text-transform:uppercase; color:var(--blue); margin-bottom:8px }
+.pp-title { font-size:1.4rem; font-weight:800; color:var(--ink); letter-spacing:-.02em; margin-bottom:10px }
+.pp-desc { font-size:.95rem; color:var(--ink3); line-height:1.7; max-width:480px }
+.pp-badge { padding:6px 14px; background:var(--blue-bg); border:1px solid var(--blue-b); border-radius:20px; font-size:.72rem; font-weight:800; color:var(--blue); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap }
+
+.pp-body { display:grid; grid-template-columns:1fr 1fr; gap:32px }
+.pp-col-title { font-size:.65rem; font-weight:900; text-transform:uppercase; letter-spacing:.09em; color:var(--ink4); margin-bottom:12px }
+.pp-caps { display:grid; gap:10px }
+.pp-cap { display:flex; gap:10px; align-items:flex-start }
+.pp-cap-dot { width:5px; height:5px; background:var(--blue); border-radius:50%; flex-shrink:0; margin-top:7px }
+.pp-cap-text strong { display:block; font-size:.85rem; font-weight:700; color:var(--ink) }
+.pp-cap-text span { display:block; font-size:.78rem; color:var(--ink3); margin-top:1px }
+
+.pp-for { display:flex; flex-direction:column; gap:8px }
+.pp-for-tags { display:flex; flex-wrap:wrap; gap:6px }
+.pp-for-tag { padding:4px 10px; background:var(--bg2); border:1px solid var(--border); border-radius:6px; font-size:.78rem; color:var(--ink3); font-weight:600 }
+
+.pp-modules { display:flex; align-items:center; gap:5px; flex-wrap:wrap }
+.pp-mod { padding:3px 9px; background:var(--card); border:1px solid var(--border); border-radius:5px; font-size:.72rem; color:var(--ink3) }
+.pp-mod.on { background:var(--blue-bg); border-color:var(--blue-b); color:var(--blue); font-weight:700 }
+.pp-mod-sep { font-size:.65rem; color:var(--ink4) }
+
+.pp-cta { display:inline-flex; align-items:center; gap:6px; padding:12px 22px; background:var(--blue); color:#fff; border-radius:10px; font-size:.88rem; font-weight:700; transition:all .18s; box-shadow:0 2px 12px rgba(37,99,235,.28); width:fit-content; text-decoration:none }
+.pp-cta:hover { background:#1d4ed8; transform:translateY(-1px); box-shadow:0 6px 20px rgba(37,99,235,.36) }
+
+@media(max-width:780px){ .prod-wrap{grid-template-columns:1fr} .prod-list{flex-direction:row;border-right:0;border-bottom:1px solid var(--border)} .prod-tab{flex-direction:column;gap:5px;padding:14px 12px;border-bottom:0;border-right:1px solid var(--border);text-align:center} .prod-tab:last-child{border-right:0} .prod-tab::before{top:auto;bottom:0;left:0;right:0;width:auto;height:3px;transform:scaleY(0);transform-origin:bottom} .prod-tab.active::before{transform:scaleY(1)} .prod-tab-arr{display:none} .prod-panel{padding:24px 20px} .pp-body{grid-template-columns:1fr} .pp-top-row{grid-template-columns:1fr} }
+.p-tag { display:inline-block; padding:4px 10px; background:var(--blue-bg); border:1px solid var(--blue-b); border-radius:6px; font-size:.68rem; font-weight:900; color:var(--blue); text-transform:uppercase; letter-spacing:.08em; margin-bottom:16px }
+.p-card h3 { font-size:1.35rem; font-weight:900; letter-spacing:-.02em; margin-bottom:18px }
+.p-for .pfl { font-size:.67rem; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:var(--ink4); margin-bottom:7px }
+.p-for ul { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:20px }
+.p-for li { padding:4px 10px; background:var(--bg2); border:1px solid var(--border); border-radius:5px; font-size:.78rem; color:var(--ink3) }
+.p-caps { flex:1; margin-bottom:22px }
+.p-caps li { display:flex; gap:8px; align-items:flex-start; font-size:.85rem; color:var(--ink3); padding:7px 0; border-bottom:1px solid var(--border); line-height:1.45 }
+.p-caps li:last-child { border-bottom:0 }
+.p-caps li::before { content:'→'; color:var(--blue); font-weight:700; flex-shrink:0; margin-top:2px }
+.p-cta { display:block; text-align:center; padding:12px 20px; background:var(--blue-bg); border:1px solid var(--blue-b); border-radius:9px; font-weight:700; font-size:.88rem; color:var(--blue); transition:all .18s }
+.p-cta:hover, .p-card.featured .p-cta { background:var(--blue); color:#fff; border-color:var(--blue) }
+
+/* ── CREDIBILITY (Score + AI unified) ───── */
+#credibility { background:var(--bg2) }
+.cred-score { display:grid; grid-template-columns:1.3fr 1fr; gap:48px; align-items:start; margin-bottom:72px; padding-bottom:72px; border-bottom:1px solid var(--border) }
+.sc-intro { font-size:1rem; color:var(--ink3); margin:16px 0 28px; line-height:1.8 }
+.sc-table { width:100%; border-collapse:collapse; margin-bottom:20px }
+.sc-table th { padding:10px 12px; font-size:.62rem; font-weight:900; text-transform:uppercase; letter-spacing:.08em; color:var(--ink4); border-bottom:2px solid var(--border); text-align:left }
+.sc-table tr:hover td { background:var(--bg3) }
+.sc-table td { padding:11px 12px; border-bottom:1px solid var(--bg3); font-size:.87rem; color:var(--ink3); vertical-align:middle }
+.sc-table td:last-child { font-weight:800; color:var(--ink); text-align:right; min-width:44px }
+.sc-bar { display:flex; align-items:center; gap:10px }
+.sc-track { flex:1; height:4px; background:var(--bg3); border-radius:999px; overflow:hidden }
+.sc-fill { height:100%; background:var(--blue); border-radius:inherit }
+.sc-levels { display:grid; gap:10px }
+.sc-lv { display:flex; align-items:center; gap:14px; padding:14px 18px; background:var(--card); border:1px solid var(--border); border-radius:var(--r); box-shadow:var(--sh-xs); transition:all .18s }
+.sc-lv:hover { box-shadow:var(--sh); border-color:var(--blue-b); transform:translateX(4px) }
+.sc-n { font-size:1rem; font-weight:900; min-width:58px }
+.sc-n.r5 { color:#16a34a } .sc-n.r4 { color:#22c55e } .sc-n.r3 { color:#f59e0b } .sc-n.r2 { color:#f97316 } .sc-n.r1 { color:#ef4444 }
+.sc-body .sc-name { font-weight:800; font-size:.88rem }
+.sc-body .sc-range { font-size:.77rem; color:var(--ink4); margin-top:1px }
+.sc-disc { margin-top:20px; padding:14px 18px; background:var(--card); border:1px solid var(--border); border-radius:var(--r); font-size:.8rem; color:var(--ink4); line-height:1.7 }
+.cred-ai { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:28px }
+.ai-col { background:var(--card); border:1px solid var(--border); border-radius:var(--rl); padding:32px; box-shadow:var(--sh-xs) }
+.ai-col h3 { margin-bottom:20px; font-size:1.05rem; display:flex; align-items:center; gap:10px }
+.ai-col h3 .badge { padding:3px 8px; background:var(--blue-bg); border-radius:5px; font-size:.67rem; font-weight:900; color:var(--blue); text-transform:uppercase; letter-spacing:.07em }
+.ai-col ul { display:grid; gap:11px }
+.ai-col li { display:flex; gap:11px; align-items:flex-start; font-size:.88rem; color:var(--ink3); line-height:1.45 }
+.ai-col li .ic { font-size:1rem; flex-shrink:0; margin-top:1px }
+.ai-stat { text-align:center; padding:56px 28px; background:#0f172a; border-radius:var(--rl); box-shadow:var(--sh-lg) }
+.ai-stat p { font-size:1.65rem; font-weight:900; color:#fff; line-height:1.35; max-width:520px; margin:0 auto; letter-spacing:-.03em }
+@media(max-width:980px){ .cred-score { grid-template-columns:1fr } .cred-ai { grid-template-columns:1fr } }
+.ai-stat em { font-style:normal; color:#60a5fa }
+
+/* ── INDUSTRY ───────────────────────────── */
+#industry { background:var(--bg) }
+.i-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px }
+.i-card { background:var(--card); border:1px solid var(--border); border-radius:var(--rl); overflow:hidden; box-shadow:var(--sh-xs); transition:all .2s }
+.i-card:hover { box-shadow:var(--sh-lg); border-color:var(--blue-b); transform:translateY(-4px) }
+.i-vis { height:110px; display:flex; align-items:center; justify-content:center; font-size:2.8rem; border-bottom:1px solid var(--border); background:var(--bg2) }
+.i-body { padding:24px }
+.i-body h3 { margin-bottom:6px }
+.i-focus { font-size:.78rem; color:var(--ink4); font-style:italic; margin-bottom:12px }
+.i-tags { display:flex; flex-wrap:wrap; gap:6px }
+.i-tag { padding:4px 10px; background:var(--bg2); border:1px solid var(--border); border-radius:5px; font-size:.73rem; color:var(--ink3) }
+
+/* ── TRUST ──────────────────────────────── */
+#trust { background:var(--bg2) }
+.t-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px }
+.t-card { background:var(--card); border:1px solid var(--border); border-radius:var(--rl); padding:30px; box-shadow:var(--sh-xs); transition:all .2s }
+.t-card:hover { box-shadow:var(--sh); border-color:var(--blue-b) }
+.t-ico { font-size:1.7rem; margin-bottom:14px }
+.t-card h4 { margin-bottom:10px }
+.t-card p { font-size:.87rem; color:var(--ink3); line-height:1.65 }
+
+/* ── CTA ────────────────────────────────── */
+#cta { text-align:center; padding:128px 0; position:relative; overflow:hidden; background:var(--bg) }
+#cta::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse 65% 55% at 50% 100%, rgba(37,99,235,.06), transparent 65%);
+}
+#cta .wrap { position:relative; z-index:1 }
+#cta h2 { max-width:680px; margin:0 auto 18px }
+#cta > .wrap > p { max-width:500px; margin:0 auto 42px; font-size:1.05rem }
+#cta .btn-row { justify-content:center }
+
+/* ── FOOTER ─────────────────────────────── */
+footer { background:var(--bg2); border-top:1px solid var(--border); padding:44px 0 }
+.f-in { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:24px; margin-bottom:28px }
+.f-co { display:flex; gap:20px; flex-wrap:wrap }
+.f-co a { font-size:.84rem; color:var(--ink4); transition:color .15s }
+.f-co a:hover { color:var(--ink) }
+.f-legal { font-size:.72rem; color:var(--ink4); line-height:1.7; padding-top:24px; border-top:1px solid var(--border) }
+
+/* ── RESPONSIVE ─────────────────────────── */
+@media(max-width:980px){
+  .t-grid { grid-template-columns:1fr 1fr }
+  .i-grid,.ai-grid { grid-template-columns:1fr 1fr }
+  .sc-lay,.c-in { grid-template-columns:1fr }
+  .stats-inner { grid-template-columns:repeat(2,1fr) }
+  .stat-item:nth-child(2) { border-right:0 }
+  .sk-row { grid-template-columns:repeat(2,1fr) }
+}
+@media(max-width:640px){
+  section { padding:72px 0 }
+  .wrap { padding:0 18px }
+  .t-grid,.i-grid,.ai-grid { grid-template-columns:1fr }
+  .nl a:not(.nc) { display:none }
+  .c-box { padding:28px 22px }
+  .c-in { grid-template-columns:1fr; gap:28px }
+  .d-grid { grid-template-columns:1fr }
+  .stats-inner { grid-template-columns:1fr 1fr }
+  .stabs { flex-wrap:wrap }
+  h1 { font-size:2.4rem }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="wrap nav-in">
+    <div class="brand">
+      <div class="bmark">R</div>
+      <span class="bname">RIXI</span>
+      <span class="bnote">by C4IR</span>
+    </div>
+    <div class="nl">
+      <a href="#solutions">Solutions</a>
+      <a href="#methodology">How it works</a>
+      <a href="#credibility">RIXI Score</a>
+      <a href="#cta" class="btn btn-p nc">Contact RIXI</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="wrap hero-c">
+    <div class="hbadge" data-reveal>
+      <div class="dot"></div>
+      <span>A Platform by C4IR — Center for the Industrial Revolution</span>
+    </div>
+    <h1 data-reveal data-reveal-delay="1">The <span class="hl">Industrial Intelligence</span><br>Platform</h1>
+    <p class="h-sub" data-reveal data-reveal-delay="2">Strengthen value chains. Reduce supply risk.<br>Maximize local value capture in major investment projects.</p>
+    <p class="h-supp" data-reveal data-reveal-delay="3">RIXI helps governments, associations, contractors, buyers, suppliers, financiers, and investors identify opportunities, measure readiness, close capability gaps, and transform investment into measurable productive impact.</p>
+    <div class="btn-row" data-reveal data-reveal-delay="4">
+      <a href="#solutions" class="btn btn-p">Explore Solutions</a>
+      <a href="#cta" class="btn btn-s">Contact RIXI</a>
+    </div>
+    <div class="h-focus" data-reveal data-reveal-delay="5">
+      <span class="fl">Initial focus</span>
+      <div class="tags">
+        <span class="tag">⛏ Mining</span>
+        <span class="tag">🏗 Civil Works &amp; Earthmoving</span>
+        <span class="tag">⚙️ Metalworking &amp; Piping</span>
+      </div>
+    </div>
+
+    <!-- Tool screenshot (dark card on light bg) -->
+    <div class="hero-screen" data-reveal data-reveal-delay="6">
+      <div class="screen-wrap">
+        <div class="screen-bar">
+          <div class="sd" style="background:#ff5f57"></div>
+          <div class="sd" style="background:#febc2e"></div>
+          <div class="sd" style="background:#28c840"></div>
+          <div class="surl">app.rixi.ar — Scanner de Demanda · Readiness de Oferta</div>
+        </div>
+        <div class="smock">
+          <div class="sk-row">
+            <div class="sk blue-k">
+              <div class="skl">Proyectos RIGI</div>
+              <div class="skv" data-counter="56">0</div>
+              <div class="sks">30 con ventana activa</div>
+            </div>
+            <div class="sk">
+              <div class="skl">CAPEX Total</div>
+              <div class="skv">USD 112.5B</div>
+              <div class="sks">Millones USD</div>
+            </div>
+            <div class="sk">
+              <div class="skl">Proveedores</div>
+              <div class="skv" data-counter="247">0</div>
+              <div class="sks">Score promedio 74</div>
+            </div>
+            <div class="sk">
+              <div class="skl">Capacidades</div>
+              <div class="skv" data-counter="83">0</div>
+              <div class="sks">Paquetes registrados</div>
+            </div>
+          </div>
+          <div class="stabs">
+            <div class="stab on">Proyectos RIGI</div>
+            <div class="stab">Paquetes de Contratación</div>
+            <div class="stab">Empresas / Proveedores</div>
+            <div class="stab">Capacidades Demandadas</div>
+          </div>
+          <div class="sfil">
+            <input type="text" placeholder="🔍  Buscar proyectos..." readonly/>
+            <select><option>Todas las verticales</option></select>
+            <select><option>Todas las provincias</option></select>
+            <select><option>Todas las ventanas</option></select>
+          </div>
+          <div class="scount">56 proyectos encontrados</div>
+          <div class="stw">
+            <table class="stable">
+              <thead>
+                <tr>
+                  <th>Proyecto</th><th>Vertical</th><th>Provincia</th>
+                  <th>CAPEX (M USD)</th><th>Score RIGI</th><th>Ventana</th><th>Paquetes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><span class="pn">LLL OIL (YPF / Vaca Muerta)</span><br><span class="ps">Feasibility</span></td><td><span class="vtg">Oil &amp; Gas</span></td><td>Neuquén</td><td>USD 25,000M</td><td><span class="sbg h">88</span></td><td><span class="vbg la">Larga</span></td><td>0</td></tr>
+                <tr><td><span class="pn">El Pachón (Glencore)</span><br><span class="ps">Feasibility</span></td><td><span class="vtg">Cobre</span></td><td>San Juan</td><td>USD 9,513M</td><td><span class="sbg h">85</span></td><td><span class="vbg la">Larga</span></td><td>0</td></tr>
+                <tr><td><span class="pn">Argentina LNG 2 (YPF / Petronas)</span></td><td><span class="vtg">LNG</span></td><td>Buenos Aires</td><td>USD 8,000M</td><td><span class="sbg h">80</span></td><td><span class="vbg la">Larga</span></td><td>0</td></tr>
+                <tr><td><span class="pn">GNL PAE-Golar Southern Energy</span></td><td><span class="vtg">LNG</span></td><td>Río Negro</td><td>USD 6,878M</td><td><span class="sbg h">90</span></td><td><span class="vbg la">Larga</span></td><td>0</td></tr>
+                <tr><td><span class="pn">Josemaria (Lundin Mining)</span></td><td><span class="vtg">Cobre</span></td><td>San Juan</td><td>USD 4,600M</td><td><span class="sbg h">83</span></td><td><span class="vbg la">Larga</span></td><td>0</td></tr>
+                <tr><td><span class="pn">Rincon de Litio (Rio Tinto)</span></td><td><span class="vtg">Litio</span></td><td>Salta</td><td>USD 2,700M</td><td><span class="sbg h">92</span></td><td><span class="vbg ab">Abierta</span></td><td>0</td></tr>
+                <tr><td><span class="pn">Los Azules</span></td><td><span class="vtg">Cobre</span></td><td>San Juan</td><td>USD 2,673M</td><td><span class="sbg h">91</span></td><td><span class="vbg la">Larga</span></td><td>0</td></tr>
+                <tr><td><span class="pn">Vaca Muerta Oleoducto Sur</span><br><span class="ps">Construction</span></td><td><span class="vtg">Midstream</span></td><td>Río Negro</td><td>USD 2,469M</td><td><span class="sbg h">96</span></td><td><span class="vbg ce">Ventana cerrada</span></td><td>0</td></tr>
+                <tr><td><span class="pn">Cauchari-Olaroz Expansión</span></td><td><span class="vtg">Litio</span></td><td>Jujuy</td><td>USD 1,241M</td><td><span class="sbg h">93</span></td><td><span class="vbg ab">Abierta</span></td><td>0</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS STRIP -->
+<div id="stats">
+  <div class="wrap">
+    <div class="stats-inner">
+      <div class="stat-item" data-reveal>
+        <div class="stat-num"><span data-counter="56">0</span></div>
+        <div class="stat-label">RIGI projects monitored</div>
+      </div>
+      <div class="stat-item" data-reveal data-reveal-delay="1">
+        <div class="stat-num">USD <span data-counter="112">0</span>B+</div>
+        <div class="stat-label">Total CAPEX pipeline</div>
+      </div>
+      <div class="stat-item" data-reveal data-reveal-delay="2">
+        <div class="stat-num"><span data-counter="6">0</span></div>
+        <div class="stat-label">Platform modules</div>
+      </div>
+      <div class="stat-item" data-reveal data-reveal-delay="3">
+        <div class="stat-num"><span data-counter="12">0</span> wk</div>
+        <div class="stat-label">Cohort program</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="wrap">
+    <div class="sh">
+      <p class="eyebrow" data-reveal>The coordination problem</p>
+      <h2 data-reveal data-reveal-delay="1">Investment Does Not Automatically<br>Create Local Value</h2>
+      <p data-reveal data-reveal-delay="2">Large investment projects generate demand, but local suppliers only participate when they are ready <strong>before</strong> procurement decisions are finalized.</p>
+    </div>
+    <div class="p-diagram-wrap" data-reveal>
+      <svg viewBox="0 0 680 390" role="img" xmlns="http://www.w3.org/2000/svg">
+        <title>The coordination problem: procurement window and two trajectories</title>
+        <desc>A color-coded timeline bar showing the procurement window opening and closing, with RIXI intervention point and two outcome rows. Prepared path in blue, unprepared in red.</desc>
+        <defs>
+          <marker id="parrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+
+        <!-- HEADER -->
+        <text x="40"  y="28" font-size="12" font-weight="600" fill="var(--ink)">Investment announced</text>
+        <text x="640" y="28" font-size="12" font-weight="600" fill="var(--ink)" text-anchor="end">Construction begins</text>
+
+        <!-- TIMELINE BAR -->
+        <rect x="40"  y="38" width="195" height="22" rx="3" fill="#dcfce7"/>
+        <rect x="235" y="38" width="190" height="22" rx="0" fill="#fef9c3"/>
+        <rect x="425" y="38" width="215" height="22" rx="0" fill="#fee2e2"/>
+        <text x="137" y="53" font-size="11" font-weight="700" fill="#15803d" text-anchor="middle">Window open</text>
+        <text x="330" y="53" font-size="11" font-weight="700" fill="#a16207" text-anchor="middle">Window closing</text>
+        <text x="527" y="53" font-size="11" font-weight="700" fill="#b91c1c" text-anchor="middle">Window closed</text>
+
+        <!-- STAGE TICKS -->
+        <line x1="40"  y1="60" x2="40"  y2="68" stroke="#cbd5e1" stroke-width="1"/>
+        <line x1="235" y1="60" x2="235" y2="68" stroke="#cbd5e1" stroke-width="1"/>
+        <line x1="425" y1="60" x2="425" y2="68" stroke="#cbd5e1" stroke-width="1"/>
+        <line x1="640" y1="60" x2="640" y2="68" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="40"  y="80" font-size="11" fill="#94a3b8">Announcement</text>
+        <text x="235" y="80" font-size="11" fill="#94a3b8" text-anchor="middle">Vendor lists / RFI</text>
+        <text x="425" y="80" font-size="11" fill="#94a3b8" text-anchor="middle">EPC / Financing</text>
+        <text x="640" y="80" font-size="11" fill="#94a3b8" text-anchor="end">Procurement</text>
+
+        <!-- RIXI PIN -->
+        <line x1="148" y1="38" x2="148" y2="104" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4,3" opacity=".6"/>
+        <circle cx="148" cy="38" r="5" fill="#2563eb"/>
+        <rect x="90" y="104" width="116" height="20" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-width="0.5"/>
+        <text x="148" y="118" font-size="11" font-weight="700" fill="#1d4ed8" text-anchor="middle">RIXI intervenes</text>
+
+        <!-- SEPARATOR -->
+        <line x1="40" y1="144" x2="640" y2="144" stroke="#e2e8f0" stroke-width="0.5"/>
+
+        <!-- ROW 1: PREPARED — blue tones -->
+        <rect x="40" y="155" width="10" height="10" rx="2" fill="#2563eb"/>
+        <text x="60" y="166" font-size="12" font-weight="600" fill="var(--ink)">Gaps closed in time</text>
+
+        <rect x="200" y="153" width="82" height="20" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-width="0.5"/>
+        <text x="241" y="167" font-size="11" fill="#1d4ed8" text-anchor="middle">RIXI Score ↑</text>
+
+        <rect x="294" y="153" width="82" height="20" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-width="0.5"/>
+        <text x="335" y="167" font-size="11" fill="#1d4ed8" text-anchor="middle">Homologated</text>
+
+        <rect x="388" y="153" width="90" height="20" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-width="0.5"/>
+        <text x="433" y="167" font-size="11" fill="#1d4ed8" text-anchor="middle">On vendor list</text>
+
+        <line x1="479" y1="144" x2="479" y2="162" stroke="#94a3b8" stroke-width="0.5" stroke-dasharray="3,2"/>
+
+        <rect x="492" y="146" width="140" height="40" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+        <text x="562" y="163" font-size="11" font-weight="700" fill="#1d4ed8" text-anchor="middle">Local value</text>
+        <text x="562" y="179" font-size="11" font-weight="700" fill="#1d4ed8" text-anchor="middle">captured ✓</text>
+
+        <!-- ROW 2: UNPREPARED — red -->
+        <rect x="40" y="208" width="10" height="10" rx="2" fill="#ef4444"/>
+        <text x="60" y="219" font-size="12" font-weight="600" fill="var(--ink)">Arrives late or unprepared</text>
+
+        <rect x="250" y="206" width="80" height="20" rx="10" fill="#fee2e2" stroke="#fca5a5" stroke-width="0.5"/>
+        <text x="290" y="220" font-size="11" fill="#b91c1c" text-anchor="middle">Gaps unclosed</text>
+
+        <rect x="344" y="206" width="80" height="20" rx="10" fill="#fee2e2" stroke="#fca5a5" stroke-width="0.5"/>
+        <text x="384" y="220" font-size="11" fill="#b91c1c" text-anchor="middle">Not qualified</text>
+
+        <rect x="438" y="206" width="42" height="20" rx="10" fill="#fee2e2" stroke="#fca5a5" stroke-width="0.5"/>
+        <text x="459" y="220" font-size="11" fill="#b91c1c" text-anchor="middle">Late</text>
+
+        <rect x="492" y="200" width="140" height="40" rx="8" fill="#fee2e2" stroke="#ef4444" stroke-width="1.5"/>
+        <text x="562" y="217" font-size="11" font-weight="700" fill="#b91c1c" text-anchor="middle">Value</text>
+        <text x="562" y="233" font-size="11" font-weight="700" fill="#b91c1c" text-anchor="middle">transferred ✗</text>
+
+        <!-- DIVIDER -->
+        <line x1="40" y1="262" x2="640" y2="262" stroke="#e2e8f0" stroke-width="0.5"/>
+
+        <!-- KEY INSIGHT -->
+        <rect x="40" y="272" width="600" height="58" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.5"/>
+        <text x="56" y="292" font-size="11" fill="#94a3b8">Key insight</text>
+        <text x="56" y="312" font-size="12" font-weight="600" fill="var(--ink)">Local value capture happens before construction — not during it.</text>
+        <text x="56" y="328" font-size="11" fill="#64748b">Without readiness before the window closes, there is no real access to major buyers.</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTIONS -->
+<section id="solutions">
+  <div class="wrap">
+    <div class="sh">
+      <p class="eyebrow" data-reveal>Solutions by stakeholder</p>
+      <h2 data-reveal data-reveal-delay="1">What Problem Are You Trying to Solve?</h2>
+      <p data-reveal data-reveal-delay="2">RIXI adapts its intelligence engine to the specific challenge each actor faces in the industrial ecosystem.</p>
+    </div>
+    <div class="s-layout" data-reveal>
+
+      <!-- LEFT LIST -->
+      <div class="s-list">
+        <div class="s-tab active" onclick="selectStakeholder(0)">
+          <div class="s-tab-ico">🏛</div>
+          <div class="s-tab-name">Governments &amp;<br>Municipalities</div>
+          <span class="s-tab-arr">▶</span>
+        </div>
+        <div class="s-tab" onclick="selectStakeholder(1)">
+          <div class="s-tab-ico">🤝</div>
+          <div class="s-tab-name">Industry<br>Associations</div>
+          <span class="s-tab-arr">▶</span>
+        </div>
+        <div class="s-tab" onclick="selectStakeholder(2)">
+          <div class="s-tab-ico">🏗</div>
+          <div class="s-tab-name">Contractors / EPCs<br>/ Buyers</div>
+          <span class="s-tab-arr">▶</span>
+        </div>
+        <div class="s-tab" onclick="selectStakeholder(3)">
+          <div class="s-tab-ico">🏭</div>
+          <div class="s-tab-name">Industrial<br>Suppliers</div>
+          <span class="s-tab-arr">▶</span>
+        </div>
+        <div class="s-tab" onclick="selectStakeholder(4)">
+          <div class="s-tab-ico">🏦</div>
+          <div class="s-tab-name">Banks &amp; Financial<br>Institutions</div>
+          <span class="s-tab-arr">▶</span>
+        </div>
+        <div class="s-tab" onclick="selectStakeholder(5)">
+          <div class="s-tab-ico">📈</div>
+          <div class="s-tab-name">Investors &amp;<br>Corporations</div>
+          <span class="s-tab-arr">▶</span>
+        </div>
+      </div>
+
+      <!-- PANEL 0: Governments -->
+      <div class="s-panel active" id="sp-0">
+        <div class="s-panel-top">
+          <div class="s-panel-eyebrow">Governments &amp; Municipalities</div>
+          <div class="s-panel-q">What companies exist in my territory and how prepared are they?</div>
+          <div class="s-panel-sub">Local governments need to understand the productive capacity of their industrial base before investment windows open — not after. RIXI maps the ecosystem, scores each supplier, and surfaces the gaps that matter for capture.</div>
+        </div>
+        <div class="s-panel-body">
+          <div class="s-panel-caps">
+            <div class="s-panel-caps-title">What RIXI delivers</div>
+            <ul>
+              <li><div class="cap-dot"></div><div><strong>Supplier Mapping</strong><span>Full inventory of local industrial actors by category, size, and location</span></div></li>
+              <li><div class="cap-dot"></div><div><strong>Readiness Scoring</strong><span>RIXI Score per company against real procurement requirements</span></div></li>
+              <li><div class="cap-dot"></div><div><strong>Gap Analysis</strong><span>Aggregated view of capability gaps across the territory</span></div></li>
+              <li><div class="cap-dot"></div><div><strong>Capacity-Building Prioritization</strong><span>Ranked action plan to close critical gaps before demand arrives</span></div></li>
+            </ul>
+          </div>
+          <div class="s-panel-vis">
+            <div class="s-vis-card">
+              <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" style="border-radius:8px">
+                <rect width="320" height="180" fill="#f8fafc"/>
+                <!-- Territory map visual -->
+                <text x="16" y="28" font-size="10" font-weight="800" fill="#94a3b8" letter-spacing="1">TERRITORY READINESS MAP</text>
+                <!-- Supplier dots with score colors -->
+                <circle cx="80" cy="90" r="22" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+                <text x="80" y="87" text-anchor="middle" font-size="11" font-weight="900" fill="#16a34a">84</text>
+                <text x="80" y="99" text-anchor="middle" font-size="7" fill="#64748b">RIXI 4</text>
+                <circle cx="150" cy="70" r="18" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/>
+                <text x="150" y="67" text-anchor="middle" font-size="11" font-weight="900" fill="#ca8a04">61</text>
+                <text x="150" y="79" text-anchor="middle" font-size="7" fill="#64748b">RIXI 3</text>
+                <circle cx="220" cy="100" r="14" fill="#fee2e2" stroke="#ef4444" stroke-width="1.5"/>
+                <text x="220" y="97" text-anchor="middle" font-size="10" font-weight="900" fill="#ef4444">38</text>
+                <text x="220" y="108" text-anchor="middle" font-size="7" fill="#64748b">RIXI 1</text>
+                <circle cx="170" cy="140" r="20" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+                <text x="170" y="137" text-anchor="middle" font-size="11" font-weight="900" fill="#16a34a">78</text>
+                <text x="170" y="149" text-anchor="middle" font-size="7" fill="#64748b">RIXI 4</text>
+                <circle cx="260" cy="60" r="16" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/>
+                <text x="260" y="57" text-anchor="middle" font-size="10" font-weight="900" fill="#ca8a04">55</text>
+                <text x="260" y="69" text-anchor="middle" font-size="7" fill="#64748b">RIXI 3</text>
+                <!-- Legend -->
+                <circle cx="20" cy="160" r="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+                <text x="30" y="164" font-size="8" fill="#64748b">Ready (RIXI 4-5)</text>
+                <circle cx="120" cy="160" r="5" fill="#fef9c3" stroke="#ca8a04" stroke-width="1"/>
+                <text x="130" y="164" font-size="8" fill="#64748b">Developing</text>
+                <circle cx="205" cy="160" r="5" fill="#fee2e2" stroke="#ef4444" stroke-width="1"/>
+                <text x="215" y="164" font-size="8" fill="#64748b">Gap risk</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <a href="#cta" class="s-panel-cta">Map My Industrial Ecosystem →</a>
+      </div>
+
+      <!-- PANEL 1: Associations -->
+      <div class="s-panel" id="sp-1">
+        <div class="s-panel-top">
+          <div class="s-panel-eyebrow">Industry Associations</div>
+          <div class="s-panel-q">How many of your members are actually ready to compete for major contracts?</div>
+          <div class="s-panel-sub">Most associations don't have a clear picture of their members' real readiness. RIXI runs a structured cohort, scores every company, and gives you the aggregated intelligence to drive development programs and connect with buyers.</div>
+        </div>
+        <div class="s-panel-body">
+          <div class="s-panel-caps">
+            <div class="s-panel-caps-title">What RIXI delivers</div>
+            <ul>
+              <li><div class="cap-dot"></div><div><strong>Cohort Assessment</strong><span>Structured evaluation of 15–30 member companies in 12 weeks</span></div></li>
+              <li><div class="cap-dot"></div><div><strong>Readiness Segmentation</strong><span>Members grouped by RIXI Score tier with tailored development paths</span></div></li>
+              <li><div class="cap-dot"></div><div><strong>Aggregated Gap Analysis</strong><span>Sector-level view of shared gaps: HSE, QA, financing, digitalization</span></div></li>
+              <li><div class="cap-dot"></div><div><strong>Buyer &amp; Partner Connections</strong><span>Linkage with EPCs, financiers, certifiers aligned to member capabilities</span></div></li>
+            </ul>
+          </div>
+          <div class="s-panel-vis">
+            <div class="s-vis-card">
+              <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+                <rect width="320" height="180" fill="#f8fafc"/>
+                <text x="16" y="28" font-size="10" font-weight="800" fill="#94a3b8" letter-spacing="1">COHORT READINESS DISTRIBUTION</text>
+                <!-- Bar chart -->
+                <text x="30" y="50" font-size="8" fill="#94a3b8">RIXI 5</text>
+                <rect x="75" y="40" width="38" height="14" rx="3" fill="#16a34a" opacity=".8"/>
+                <text x="118" y="51" font-size="8" fill="#334155" font-weight="700">3 members</text>
+                <text x="30" y="74" font-size="8" fill="#94a3b8">RIXI 4</text>
+                <rect x="75" y="64" width="72" height="14" rx="3" fill="#22c55e" opacity=".8"/>
+                <text x="152" y="75" font-size="8" fill="#334155" font-weight="700">7 members</text>
+                <text x="30" y="98" font-size="8" fill="#94a3b8">RIXI 3</text>
+                <rect x="75" y="88" width="90" height="14" rx="3" fill="#f59e0b" opacity=".8"/>
+                <text x="170" y="99" font-size="8" fill="#334155" font-weight="700">9 members</text>
+                <text x="30" y="122" font-size="8" fill="#94a3b8">RIXI 2</text>
+                <rect x="75" y="112" width="52" height="14" rx="3" fill="#f97316" opacity=".8"/>
+                <text x="132" y="123" font-size="8" fill="#334155" font-weight="700">5 members</text>
+                <text x="30" y="146" font-size="8" fill="#94a3b8">RIXI 1</text>
+                <rect x="75" y="136" width="20" height="14" rx="3" fill="#ef4444" opacity=".8"/>
+                <text x="100" y="147" font-size="8" fill="#334155" font-weight="700">2 members</text>
+                <text x="16" y="170" font-size="8" fill="#94a3b8">26 total · avg score 63 · 10 eligible for RFI</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <a href="#cta" class="s-panel-cta">Assess Member Readiness →</a>
+      </div>
+
+      <!-- PANEL 2: Contractors / EPCs -->
+      <div class="s-panel" id="sp-2">
+        <div class="s-panel-top">
+          <div class="s-panel-eyebrow">Contractors / EPCs / Buyers</div>
+          <div class="s-panel-q">Where are the weakest links in your supply chain — before they become a problem?</div>
+          <div class="s-panel-sub">Supply chain failures surface during execution, but the root cause is always pre-qualification. RIXI maps your critical categories, scores potential suppliers, and builds shortlists before your procurement window opens.</div>
+        </div>
+        <div class="s-panel-body">
+          <div class="s-panel-caps">
+            <div class="s-panel-caps-title">What RIXI delivers</div>
+            <ul>
+              <li><div class="cap-dot"></div><div><strong>Category Mapping</strong><span>Demand by procurement category with addressable local supply estimate</span></div></li>
+              <li><div class="cap-dot"></div><div><strong>Supplier Intelligence</strong><span>Scored shortlists per category with eligibility and capacity data</span></div></li>
+              <li><div class="cap-dot"></div><div><strong>Risk Assessment</strong><span>Coverage ratio, concentration risk, and HSE/QA gap flags per category</span></div></li>
+              <li><div class="cap-dot"></div><div><strong>Supplier Development Plans</strong><span>Targeted roadmaps to close gaps on critical suppliers before RFP</span></div></li>
+            </ul>
+          </div>
+          <div class="s-panel-vis">
+            <div class="s-vis-card">
+              <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+                <rect width="320" height="180" fill="#f8fafc"/>
+                <text x="16" y="22" font-size="10" font-weight="800" fill="#94a3b8" letter-spacing="1">SUPPLY COVERAGE BY CATEGORY</text>
+                <!-- Coverage bars -->
+                <text x="16" y="44" font-size="8" fill="#64748b">Piping</text>
+                <rect x="90" y="34" width="180" height="12" rx="2" fill="#e2e8f0"/>
+                <rect x="90" y="34" width="162" height="12" rx="2" fill="#16a34a" opacity=".75"/>
+                <text x="276" y="44" font-size="8" fill="#16a34a" font-weight="700">90%</text>
+
+                <text x="16" y="66" font-size="8" fill="#64748b">Earthmoving</text>
+                <rect x="90" y="56" width="180" height="12" rx="2" fill="#e2e8f0"/>
+                <rect x="90" y="56" width="126" height="12" rx="2" fill="#f59e0b" opacity=".75"/>
+                <text x="276" y="66" font-size="8" fill="#f59e0b" font-weight="700">70%</text>
+
+                <text x="16" y="88" font-size="8" fill="#64748b">Fabrication</text>
+                <rect x="90" y="78" width="180" height="12" rx="2" fill="#e2e8f0"/>
+                <rect x="90" y="78" width="90" height="12" rx="2" fill="#f97316" opacity=".75"/>
+                <text x="276" y="88" font-size="8" fill="#f97316" font-weight="700">50%</text>
+
+                <text x="16" y="110" font-size="8" fill="#64748b">Instrumentation</text>
+                <rect x="90" y="100" width="180" height="12" rx="2" fill="#e2e8f0"/>
+                <rect x="90" y="100" width="54" height="12" rx="2" fill="#ef4444" opacity=".75"/>
+                <text x="276" y="110" font-size="8" fill="#ef4444" font-weight="700">30%</text>
+
+                <text x="16" y="132" font-size="8" fill="#64748b">Electrical</text>
+                <rect x="90" y="122" width="180" height="12" rx="2" fill="#e2e8f0"/>
+                <rect x="90" y="122" width="36" height="12" rx="2" fill="#ef4444" opacity=".75"/>
+                <text x="276" y="132" font-size="8" fill="#ef4444" font-weight="700">20%</text>
+
+                <rect x="16" y="148" width="8" height="8" rx="1" fill="#ef4444" opacity=".7"/>
+                <text x="28" y="156" font-size="8" fill="#64748b">Critical gap — 2 categories below 40% coverage</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <a href="#cta" class="s-panel-cta">Reduce Supply Risk →</a>
+      </div>
+
+      <!-- PANEL 3: Industrial Suppliers -->
+      <div class="s-panel" id="sp-3">
+        <div class="s-panel-top">
+          <div class="s-panel-eyebrow">Industrial Suppliers &amp; SMEs</div>
+          <div class="s-panel-q">Are you ready to access major projects — or will you find out too late?</div>
+          <div class="s-panel-sub">Large buyers don't wait for suppliers to get ready. Vendor lists close months before procurement. RIXI diagnoses your current readiness, shows exactly where the gaps are, and builds a roadmap to close them before the window shuts.</div>
+        </div>
+        <div class="s-panel-body">
+          <div class="s-panel-caps">
+            <div class="s-panel-caps-title">What RIXI delivers</div>
+            <ul>
+              <li><div class="cap-dot"></div><div><strong>Prequalification Check</strong><span>Instant assessment of your eligibility gatekeepers: HSE, QA, legal, insurance</span></div></li>
+              <li><div class="cap-dot"></div><div><strong>Readiness Diagnostics</strong><span>RIXI Score across 8 dimensions with benchmark against top competitors</span></div></li>
+              <li><div class="cap-dot"></div><div><strong>Improvement Roadmap</strong><span>30-60-90 day action plan per gap with cost, owner, and timeline</span></div></li>
+              <li><div class="cap-dot"></div><div><strong>Financing Pathways</strong><span>Connections to working capital, guarantees, and SGR partners</span></div></li>
+            </ul>
+          </div>
+          <div class="s-panel-vis">
+            <div class="s-vis-card">
+              <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+                <rect width="320" height="180" fill="#f8fafc"/>
+                <text x="16" y="22" font-size="10" font-weight="800" fill="#94a3b8" letter-spacing="1">RIXI SCORE RADAR — SUPPLIER</text>
+                <!-- Radar chart simplified as polygon -->
+                <g transform="translate(160,100)">
+                  <!-- Grid circles -->
+                  <circle cx="0" cy="0" r="55" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+                  <circle cx="0" cy="0" r="38" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+                  <circle cx="0" cy="0" r="20" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+                  <!-- Axes (6 dimensions) -->
+                  <line x1="0" y1="-55" x2="0" y2="55" stroke="#e2e8f0" stroke-width="1"/>
+                  <line x1="-48" y1="-27" x2="48" y2="27" stroke="#e2e8f0" stroke-width="1"/>
+                  <line x1="-48" y1="27" x2="48" y2="-27" stroke="#e2e8f0" stroke-width="1"/>
+                  <!-- Supplier polygon (scores: 80,55,40,70,30,65) -->
+                  <polygon points="0,-44 40,20 22,36 -39,19 -16,-38 35,-18" fill="rgba(37,99,235,.15)" stroke="#2563eb" stroke-width="2"/>
+                  <!-- Labels -->
+                  <text x="0" y="-60" text-anchor="middle" font-size="7" fill="#64748b">Technical</text>
+                  <text x="54" y="-30" font-size="7" fill="#64748b">HSE</text>
+                  <text x="54" y="34" font-size="7" fill="#64748b">Quality</text>
+                  <text x="-4" y="68" text-anchor="middle" font-size="7" fill="#64748b">Finance</text>
+                  <text x="-68" y="34" font-size="7" fill="#64748b">ESG</text>
+                  <text x="-68" y="-26" font-size="7" fill="#64748b">Legal</text>
+                </g>
+                <text x="16" y="170" font-size="8" fill="#2563eb" font-weight="700">Score: 63 / 100 · RIXI 3 · 2 gaps blocking eligibility</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <a href="#cta" class="s-panel-cta">Know My Readiness →</a>
+      </div>
+
+      <!-- PANEL 4: Banks -->
+      <div class="s-panel" id="sp-4">
+        <div class="s-panel-top">
+          <div class="s-panel-eyebrow">Banks &amp; Financial Institutions</div>
+          <div class="s-panel-q">Which companies have real demand ahead of them — and the capacity to execute it?</div>
+          <div class="s-panel-sub">Traditional credit evaluation doesn't capture commercial pipeline. RIXI gives financial institutions a demand-matched view of supplier risk: which companies have verified procurement opportunities, what gaps block them, and what capital they actually need.</div>
+        </div>
+        <div class="s-panel-body">
+          <div class="s-panel-caps">
+            <div class="s-panel-caps-title">What RIXI delivers</div>
+            <ul>
+              <li><div class="cap-dot"></div><div><strong>Pipeline Generation</strong><span>Pre-scored supplier database with verified demand exposure by category</span></div></li>
+              <li><div class="cap-dot"></div><div><strong>Working Capital Analysis</strong><span>Capital gap per company relative to procurement window size and timeline</span></div></li>
+              <li><div class="cap-dot"></div><div><strong>Guarantee Requirements</strong><span>SGR, insurance, and bond requirements mapped per contract type</span></div></li>
+              <li><div class="cap-dot"></div><div><strong>Financeable Case Structuring</strong><span>Credit memo inputs: demand signal, RIXI Score, gap roadmap, and repayment path</span></div></li>
+            </ul>
+          </div>
+          <div class="s-panel-vis">
+            <div class="s-vis-card">
+              <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+                <rect width="320" height="180" fill="#f8fafc"/>
+                <text x="16" y="22" font-size="10" font-weight="800" fill="#94a3b8" letter-spacing="1">FINANCEABLE PIPELINE VIEW</text>
+                <!-- Scatter: RIXI Score vs Demand Exposure -->
+                <text x="16" y="38" font-size="8" fill="#94a3b8">RIXI Score →</text>
+                <!-- Axes -->
+                <line x1="50" y1="40" x2="50" y2="155" stroke="#e2e8f0" stroke-width="1"/>
+                <line x1="50" y1="155" x2="300" y2="155" stroke="#e2e8f0" stroke-width="1"/>
+                <text x="14" y="100" font-size="7" fill="#94a3b8" transform="rotate(-90,14,100)">Demand (MUSD)</text>
+                <!-- Target zone -->
+                <rect x="170" y="55" width="120" height="80" rx="4" fill="rgba(37,99,235,.06)" stroke="#bfdbfe" stroke-width="1" stroke-dasharray="4,3"/>
+                <text x="228" y="70" text-anchor="middle" font-size="7" fill="#2563eb" font-weight="700">HIGH PRIORITY</text>
+                <!-- Dots -->
+                <circle cx="200" cy="80" r="7" fill="#2563eb" opacity=".8"/><text x="200" y="83" text-anchor="middle" font-size="6" fill="white" font-weight="700">A</text>
+                <circle cx="240" cy="95" r="6" fill="#2563eb" opacity=".8"/><text x="240" y="98" text-anchor="middle" font-size="6" fill="white" font-weight="700">B</text>
+                <circle cx="220" cy="115" r="5" fill="#2563eb" opacity=".6"/>
+                <circle cx="270" cy="80" r="5" fill="#2563eb" opacity=".6"/>
+                <circle cx="100" cy="90" r="6" fill="#94a3b8" opacity=".5"/>
+                <circle cx="130" cy="130" r="5" fill="#94a3b8" opacity=".5"/>
+                <circle cx="80" cy="115" r="4" fill="#94a3b8" opacity=".5"/>
+                <circle cx="160" cy="140" r="4" fill="#f59e0b" opacity=".7"/>
+                <!-- Axis labels -->
+                <text x="50" y="168" font-size="7" fill="#94a3b8">Low</text>
+                <text x="280" y="168" font-size="7" fill="#94a3b8">High</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <a href="#cta" class="s-panel-cta">Identify Financeable Companies →</a>
+      </div>
+
+      <!-- PANEL 5: Investors -->
+      <div class="s-panel" id="sp-5">
+        <div class="s-panel-top">
+          <div class="s-panel-eyebrow">Investors &amp; Corporations</div>
+          <div class="s-panel-q">Where are the uncaptured industrial opportunities — before the market prices them in?</div>
+          <div class="s-panel-sub">Structural demand signals from RIGI and major projects create industrial gaps that won't be filled by existing players. RIXI quantifies those gaps by category and sector, giving investors a data-grounded thesis for industrial positioning in Argentina.</div>
+        </div>
+        <div class="s-panel-body">
+          <div class="s-panel-caps">
+            <div class="s-panel-caps-title">What RIXI delivers</div>
+            <ul>
+              <li><div class="cap-dot"></div><div><strong>Demand Analysis</strong><span>Estimated addressable demand by category from USD 112B+ RIGI pipeline</span></div></li>
+              <li><div class="cap-dot"></div><div><strong>Value Chain Intelligence</strong><span>Gap map across the full industrial value chain: where supply falls short</span></div></li>
+              <li><div class="cap-dot"></div><div><strong>Sector Gap Mapping</strong><span>Mining, LNG, midstream, and civil works — quantified coverage shortfalls</span></div></li>
+              <li><div class="cap-dot"></div><div><strong>Investment Thesis Generation</strong><span>Structured opportunity briefs: demand size, gap magnitude, entry logic</span></div></li>
+            </ul>
+          </div>
+          <div class="s-panel-vis">
+            <div class="s-vis-card">
+              <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+                <rect width="320" height="180" fill="#f8fafc"/>
+                <text x="16" y="22" font-size="10" font-weight="800" fill="#94a3b8" letter-spacing="1">DEMAND vs SUPPLY GAP (MUSD)</text>
+                <!-- Grouped bars: Demand vs Eligible Capacity -->
+                <!-- Mining -->
+                <text x="38" y="155" text-anchor="middle" font-size="7" fill="#64748b">Mining</text>
+                <rect x="16" y="60" width="18" height="88" rx="2" fill="#2563eb" opacity=".7"/>
+                <rect x="36" y="100" width="18" height="48" rx="2" fill="#16a34a" opacity=".7"/>
+                <!-- LNG -->
+                <text x="105" y="155" text-anchor="middle" font-size="7" fill="#64748b">LNG</text>
+                <rect x="83" y="50" width="18" height="98" rx="2" fill="#2563eb" opacity=".7"/>
+                <rect x="103" y="110" width="18" height="38" rx="2" fill="#16a34a" opacity=".7"/>
+                <!-- Civil -->
+                <text x="172" y="155" text-anchor="middle" font-size="7" fill="#64748b">Civil</text>
+                <rect x="150" y="80" width="18" height="68" rx="2" fill="#2563eb" opacity=".7"/>
+                <rect x="170" y="105" width="18" height="43" rx="2" fill="#16a34a" opacity=".7"/>
+                <!-- Midstream -->
+                <text x="239" y="155" text-anchor="middle" font-size="7" fill="#64748b">Midstream</text>
+                <rect x="217" y="70" width="18" height="78" rx="2" fill="#2563eb" opacity=".7"/>
+                <rect x="237" y="115" width="18" height="33" rx="2" fill="#16a34a" opacity=".7"/>
+                <!-- Legend -->
+                <rect x="16" y="162" width="8" height="6" rx="1" fill="#2563eb" opacity=".7"/>
+                <text x="28" y="168" font-size="7" fill="#64748b">Demand</text>
+                <rect x="75" y="162" width="8" height="6" rx="1" fill="#16a34a" opacity=".7"/>
+                <text x="87" y="168" font-size="7" fill="#64748b">Eligible Capacity</text>
+                <text x="170" y="168" font-size="7" fill="#ef4444" font-weight="700">Gap = uncaptured opportunity</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <a href="#cta" class="s-panel-cta">Explore Industrial Opportunities →</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- METHODOLOGY -->
+<section id="methodology">
+  <div class="wrap">
+    <div class="sh">
+      <p class="eyebrow" data-reveal>How RIXI works</p>
+      <h2 data-reveal data-reveal-delay="1">Six-Module Architecture</h2>
+      <p data-reveal data-reveal-delay="2">Industrial intelligence, readiness diagnostics, improvement roadmaps, partner networks, financing, and impact measurement — integrated into a single system.</p>
+    </div>
+    <div class="meth-wrap" data-reveal>
+
+      <div class="meth-list">
+        <div class="meth-item active" onclick="selectModule(0)"><span class="meth-num">01</span><span class="meth-ico">🔍</span><span class="meth-label">Scanner</span><span class="meth-arr">▶</span></div>
+        <div class="meth-item" onclick="selectModule(1)"><span class="meth-num">02</span><span class="meth-ico">📊</span><span class="meth-label">Readiness</span><span class="meth-arr">▶</span></div>
+        <div class="meth-item" onclick="selectModule(2)"><span class="meth-num">03</span><span class="meth-ico">🗺</span><span class="meth-label">Roadmap</span><span class="meth-arr">▶</span></div>
+        <div class="meth-item" onclick="selectModule(3)"><span class="meth-num">04</span><span class="meth-ico">🔗</span><span class="meth-label">Network</span><span class="meth-arr">▶</span></div>
+        <div class="meth-item" onclick="selectModule(4)"><span class="meth-num">05</span><span class="meth-ico">💰</span><span class="meth-label">Capital</span><span class="meth-arr">▶</span></div>
+        <div class="meth-item" onclick="selectModule(5)"><span class="meth-num">06</span><span class="meth-ico">📈</span><span class="meth-label">Impact</span><span class="meth-arr">▶</span></div>
+      </div>
+
+      <div id="meth-panels">
+
+        <div class="meth-panel active" id="mp-0">
+          <div><div class="mp-eyebrow">Module 01</div><div class="mp-title">Scanner</div><p class="mp-desc">Identifies investment signals, maps demand by procurement category, and pinpoints the windows where local suppliers can realistically compete.</p></div>
+          <div class="mp-body">
+            <div>
+              <div class="mp-caps-title">What it delivers</div>
+              <div class="mp-caps">
+                <div class="mp-cap"><div class="mp-cap-dot"></div><div class="mp-cap-text"><strong>Investment pipeline</strong><span>RIGI projects, CAPEX, stage, province, sector</span></div></div>
+                <div class="mp-cap"><div class="mp-cap-dot"></div><div class="mp-cap-text"><strong>Demand by category</strong><span>Estimated addressable spend per procurement type</span></div></div>
+                <div class="mp-cap"><div class="mp-cap-dot"></div><div class="mp-cap-text"><strong>Procurement windows</strong><span>When each category opens and closes for bidding</span></div></div>
+                <div class="mp-cap"><div class="mp-cap-dot"></div><div class="mp-cap-text"><strong>Capturable opportunities</strong><span>Demand signal filtered by local supplier potential</span></div></div>
+              </div>
+            </div>
+            <div class="mp-chart-col">
+              <div class="mp-caps-title">Demand by category</div>
+              <div class="mp-ctx" style="padding:16px;overflow:hidden;width:100%">
+                <svg viewBox="0 0 220 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+                  <text x="12" y="16" font-size="10" fill="#94a3b8" font-weight="600">ADDRESSABLE DEMAND (MUSD)</text>
+                  <text x="12" y="38" font-size="11" fill="#64748b">Mining</text>
+                  <rect x="74" y="27" width="108" height="13" rx="2" fill="#2563eb" opacity=".7"/>
+                  <text x="186" y="38" font-size="11" fill="#1d4ed8" font-weight="600">$420M</text>
+                  <text x="12" y="60" font-size="11" fill="#64748b">Civil works</text>
+                  <rect x="74" y="49" width="80" height="13" rx="2" fill="#2563eb" opacity=".5"/>
+                  <text x="158" y="60" font-size="11" fill="#1d4ed8" font-weight="600">$310M</text>
+                  <text x="12" y="82" font-size="11" fill="#64748b">Piping</text>
+                  <rect x="74" y="71" width="58" height="13" rx="2" fill="#2563eb" opacity=".35"/>
+                  <text x="136" y="82" font-size="11" fill="#1d4ed8" font-weight="600">$220M</text>
+                  <text x="12" y="104" font-size="11" fill="#64748b">Electrical</text>
+                  <rect x="74" y="93" width="36" height="13" rx="2" fill="#2563eb" opacity=".22"/>
+                  <text x="114" y="104" font-size="11" fill="#1d4ed8" font-weight="600">$140M</text>
+                  <line x1="12" y1="116" x2="208" y2="116" stroke="#e2e8f0" stroke-width="0.5"/>
+                  <text x="12" y="132" font-size="10" fill="#2563eb" font-weight="600">USD 112B+ RIGI pipeline · 4 key sectors</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="mp-footer">
+            <span class="mp-footer-label">Sequence</span>
+            <div class="mp-chain"><span class="mp-chain-step cur">Scanner</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Readiness</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Roadmap</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Network</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Capital</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Impact</span></div>
+          </div>
+          <a href="#cta" class="mp-cta">Get started →</a>
+        </div>
+
+        <div class="meth-panel" id="mp-1">
+          <div><div class="mp-eyebrow">Module 02</div><div class="mp-title">Readiness</div><p class="mp-desc">Evaluates each supplier against the specific requirements of a real procurement opportunity — not a generic checklist. The output is the RIXI Score.</p></div>
+          <div class="mp-body">
+            <div>
+              <div class="mp-caps-title">What it delivers</div>
+              <div class="mp-caps">
+                <div class="mp-cap"><div class="mp-cap-dot"></div><div class="mp-cap-text"><strong>RIXI Score (1–5)</strong><span>Composite readiness score against a specific opportunity</span></div></div>
+                <div class="mp-cap"><div class="mp-cap-dot"></div><div class="mp-cap-text"><strong>Eligibility gatekeepers</strong><span>Binary pass/fail on HSE, QA, legal, finance, insurance</span></div></div>
+                <div class="mp-cap"><div class="mp-cap-dot"></div><div class="mp-cap-text"><strong>Capability gaps</strong><span>Dimension-level breakdown across 8 readiness criteria</span></div></div>
+                <div class="mp-cap"><div class="mp-cap-dot"></div><div class="mp-cap-text"><strong>Benchmarking</strong><span>Score relative to other suppliers in the same category</span></div></div>
+              </div>
+            </div>
+            <div class="mp-chart-col">
+              <div class="mp-caps-title">RIXI Score radar</div>
+              <div class="mp-ctx" style="padding:16px;overflow:hidden;width:100%">
+                <svg viewBox="0 0 220 160" width="100%" xmlns="http://www.w3.org/2000/svg">
+                  <text x="110" y="14" font-size="10" fill="#94a3b8" font-weight="600" text-anchor="middle">SUPPLIER READINESS RADAR</text>
+                  <g transform="translate(110,88)">
+                    <circle cx="0" cy="0" r="48" fill="none" stroke="#e2e8f0" stroke-width="0.5"/>
+                    <circle cx="0" cy="0" r="32" fill="none" stroke="#e2e8f0" stroke-width="0.5"/>
+                    <circle cx="0" cy="0" r="16" fill="none" stroke="#e2e8f0" stroke-width="0.5"/>
+                    <line x1="0" y1="-48" x2="0" y2="48" stroke="#e2e8f0" stroke-width="0.5"/>
+                    <line x1="-42" y1="-24" x2="42" y2="24" stroke="#e2e8f0" stroke-width="0.5"/>
+                    <line x1="-42" y1="24" x2="42" y2="-24" stroke="#e2e8f0" stroke-width="0.5"/>
+                    <polygon points="0,-40 33,16 20,33 -29,16 -16,-33 31,-14" fill="rgba(37,99,235,.15)" stroke="#2563eb" stroke-width="1.5"/>
+                    <text x="0" y="-54" font-size="9" fill="#64748b" text-anchor="middle">Technical</text>
+                    <text x="52" y="-26" font-size="9" fill="#64748b" text-anchor="start">HSE</text>
+                    <text x="52" y="30" font-size="9" fill="#64748b" text-anchor="start">Quality</text>
+                    <text x="0" y="62" font-size="9" fill="#64748b" text-anchor="middle">Finance</text>
+                    <text x="-56" y="30" font-size="9" fill="#64748b" text-anchor="end">Legal</text>
+                    <text x="-56" y="-26" font-size="9" fill="#64748b" text-anchor="end">ESG</text>
+                  </g>
+                  <text x="110" y="154" font-size="10" fill="#2563eb" font-weight="600" text-anchor="middle">Score 63/100 · RIXI 3 · 2 gaps to close</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="mp-footer">
+            <span class="mp-footer-label">Sequence</span>
+            <div class="mp-chain"><span class="mp-chain-step">Scanner</span><span class="mp-chain-sep">→</span><span class="mp-chain-step cur">Readiness</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Roadmap</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Network</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Capital</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Impact</span></div>
+          </div>
+          <a href="#cta" class="mp-cta">Get started →</a>
+        </div>
+
+        <div class="meth-panel" id="mp-2">
+          <div><div class="mp-eyebrow">Module 03</div><div class="mp-title">Roadmap</div><p class="mp-desc">Converts every readiness gap into a concrete action: owner, timeline, cost, and financing need. From diagnosis to executable plan.</p></div>
+          <div class="mp-body">
+            <div>
+              <div class="mp-caps-title">What it delivers</div>
+              <div class="mp-caps">
+                <div class="mp-cap"><div class="mp-cap-dot"></div><div class="mp-cap-text"><strong>30-60-90 day plan</strong><span>Prioritized actions mapped to the procurement window</span></div></div>
+                <div class="mp-cap"><div class="mp-cap-dot"></div><div class="mp-cap-text"><strong>Gap-to-action mapping</strong><span>Each gap linked to a specific intervention with cost estimate</span></div></div>
+                <div class="mp-cap"><div class="mp-cap-dot"></div><div class="mp-cap-text"><strong>Responsible parties</strong><span>Owner assigned per action — company, partner, or certifier</span></div></div>
+                <div class="mp-cap"><div class="mp-cap-dot"></div><div class="mp-cap-text"><strong>Financing needs</strong><span>Capital requirements surfaced for Network and Capital modules</span></div></div>
+              </div>
+            </div>
+            <div class="mp-chart-col">
+              <div class="mp-caps-title">Gap → action timeline</div>
+              <div class="mp-ctx" style="padding:16px;overflow:hidden;width:100%">
+                <svg viewBox="0 0 220 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+                  <text x="12" y="16" font-size="10" fill="#94a3b8" font-weight="600">30-60-90 DAY ACTION PLAN</text>
+                  <text x="90" y="28" font-size="10" fill="#94a3b8" text-anchor="middle">30d</text>
+                  <text x="140" y="28" font-size="10" fill="#94a3b8" text-anchor="middle">60d</text>
+                  <text x="190" y="28" font-size="10" fill="#94a3b8" text-anchor="middle">90d</text>
+                  <line x1="56" y1="30" x2="208" y2="30" stroke="#e2e8f0" stroke-width="0.5"/>
+                  <text x="12" y="46" font-size="11" fill="#64748b">HSE cert</text>
+                  <rect x="56" y="34" width="68" height="13" rx="2" fill="#2563eb" opacity=".7"/>
+                  <text x="12" y="64" font-size="11" fill="#64748b">QA system</text>
+                  <rect x="56" y="52" width="100" height="13" rx="2" fill="#2563eb" opacity=".5"/>
+                  <text x="12" y="82" font-size="11" fill="#64748b">Legal docs</text>
+                  <rect x="56" y="70" width="46" height="13" rx="2" fill="#2563eb" opacity=".35"/>
+                  <text x="12" y="100" font-size="11" fill="#64748b">Insurance</text>
+                  <rect x="100" y="88" width="56" height="13" rx="2" fill="#f59e0b" opacity=".7"/>
+                  <text x="12" y="118" font-size="11" fill="#64748b">Financing</text>
+                  <rect x="122" y="106" width="78" height="13" rx="2" fill="#ef4444" opacity=".5"/>
+                  <line x1="12" y1="126" x2="208" y2="126" stroke="#e2e8f0" stroke-width="0.5"/>
+                  <text x="12" y="141" font-size="10" fill="#2563eb" font-weight="600">Every gap: owner · cost · deadline</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="mp-footer">
+            <span class="mp-footer-label">Sequence</span>
+            <div class="mp-chain"><span class="mp-chain-step">Scanner</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Readiness</span><span class="mp-chain-sep">→</span><span class="mp-chain-step cur">Roadmap</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Network</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Capital</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Impact</span></div>
+          </div>
+          <a href="#cta" class="mp-cta">Get started →</a>
+        </div>
+
+        <div class="meth-panel" id="mp-3">
+          <div><div class="mp-eyebrow">Module 04</div><div class="mp-title">Network</div><p class="mp-desc">Connects prepared suppliers with the right buyers, certifiers, financiers, and technical partners — at the right moment in the procurement cycle.</p></div>
+          <div class="mp-body">
+            <div>
+              <div class="mp-caps-title">What it delivers</div>
+              <div class="mp-caps">
+                <div class="mp-cap"><div class="mp-cap-dot"></div><div class="mp-cap-text"><strong>Buyer connections</strong><span>EPCs and major buyers matched by category and procurement window</span></div></div>
+                <div class="mp-cap"><div class="mp-cap-dot"></div><div class="mp-cap-text"><strong>Certification pathways</strong><span>Accredited certifiers for HSE, QA, and compliance gaps</span></div></div>
+                <div class="mp-cap"><div class="mp-cap-dot"></div><div class="mp-cap-text"><strong>Technical partners</strong><span>Implementation experts for specific capability gaps</span></div></div>
+                <div class="mp-cap"><div class="mp-cap-dot"></div><div class="mp-cap-text"><strong>Association linkage</strong><span>Industry bodies that accelerate homologation and visibility</span></div></div>
+              </div>
+            </div>
+            <div class="mp-chart-col">
+              <div class="mp-caps-title">Ecosystem connections</div>
+              <div class="mp-ctx" style="padding:16px;overflow:hidden;width:100%">
+                <svg viewBox="0 0 220 160" width="100%" xmlns="http://www.w3.org/2000/svg">
+                  <text x="110" y="14" font-size="10" fill="#94a3b8" font-weight="600" text-anchor="middle">SUPPLIER ECOSYSTEM MAP</text>
+                  <circle cx="110" cy="88" r="22" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+                  <text x="110" y="84" font-size="10" fill="#1d4ed8" text-anchor="middle" font-weight="600">Supplier</text>
+                  <text x="110" y="97" font-size="9" fill="#1d4ed8" text-anchor="middle">RIXI 3→4</text>
+                  <line x1="92" y1="72" x2="50" y2="44" stroke="#e2e8f0" stroke-width="1"/>
+                  <circle cx="42" cy="36" r="18" fill="#f0fdf4" stroke="#16a34a" stroke-width="1"/>
+                  <text x="42" y="33" font-size="9" fill="#15803d" text-anchor="middle" font-weight="600">EPC</text>
+                  <text x="42" y="45" font-size="9" fill="#15803d" text-anchor="middle">Buyer</text>
+                  <line x1="128" y1="72" x2="170" y2="44" stroke="#e2e8f0" stroke-width="1"/>
+                  <circle cx="178" cy="36" r="18" fill="#fef9c3" stroke="#a16207" stroke-width="1"/>
+                  <text x="178" y="33" font-size="9" fill="#a16207" text-anchor="middle" font-weight="600">Certif.</text>
+                  <text x="178" y="45" font-size="9" fill="#a16207" text-anchor="middle">HSE/QA</text>
+                  <line x1="92" y1="104" x2="50" y2="132" stroke="#e2e8f0" stroke-width="1"/>
+                  <circle cx="42" cy="140" r="18" fill="#fef2f2" stroke="#ef4444" stroke-width="1"/>
+                  <text x="42" y="137" font-size="9" fill="#b91c1c" text-anchor="middle" font-weight="600">Bank</text>
+                  <text x="42" y="149" font-size="9" fill="#b91c1c" text-anchor="middle">SGR</text>
+                  <line x1="128" y1="104" x2="170" y2="132" stroke="#e2e8f0" stroke-width="1"/>
+                  <circle cx="178" cy="140" r="18" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1"/>
+                  <text x="178" y="137" font-size="9" fill="#5b21b6" text-anchor="middle" font-weight="600">Tech</text>
+                  <text x="178" y="149" font-size="9" fill="#5b21b6" text-anchor="middle">partner</text>
+                  <line x1="110" y1="110" x2="110" y2="136" stroke="#e2e8f0" stroke-width="1"/>
+                  <circle cx="110" cy="144" r="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+                  <text x="110" y="148" font-size="9" fill="#64748b" text-anchor="middle">Assoc.</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="mp-footer">
+            <span class="mp-footer-label">Sequence</span>
+            <div class="mp-chain"><span class="mp-chain-step">Scanner</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Readiness</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Roadmap</span><span class="mp-chain-sep">→</span><span class="mp-chain-step cur">Network</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Capital</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Impact</span></div>
+          </div>
+          <a href="#cta" class="mp-cta">Get started →</a>
+        </div>
+
+        <div class="meth-panel" id="mp-4">
+          <div><div class="mp-eyebrow">Module 05</div><div class="mp-title">Capital</div><p class="mp-desc">Structures the financing that bridges the gap between a supplier's current state and their first major contract. Working capital, guarantees, leasing, and financial packages.</p></div>
+          <div class="mp-body">
+            <div>
+              <div class="mp-caps-title">What it delivers</div>
+              <div class="mp-caps">
+                <div class="mp-cap"><div class="mp-cap-dot"></div><div class="mp-cap-text"><strong>Working capital</strong><span>Bridge financing from contract award to first payment</span></div></div>
+                <div class="mp-cap"><div class="mp-cap-dot"></div><div class="mp-cap-text"><strong>Guarantees &amp; SGR</strong><span>Performance bonds and surety structured per contract type</span></div></div>
+                <div class="mp-cap"><div class="mp-cap-dot"></div><div class="mp-cap-text"><strong>Equipment leasing</strong><span>Asset financing for capability gaps requiring machinery</span></div></div>
+                <div class="mp-cap"><div class="mp-cap-dot"></div><div class="mp-cap-text"><strong>Financial packages</strong><span>Bundled credit memo: demand signal + RIXI Score + repayment path</span></div></div>
+              </div>
+            </div>
+            <div class="mp-chart-col">
+              <div class="mp-caps-title">Capital structure</div>
+              <div class="mp-ctx" style="padding:16px;overflow:hidden;width:100%">
+                <svg viewBox="0 0 220 160" width="100%" xmlns="http://www.w3.org/2000/svg">
+                  <text x="110" y="14" font-size="10" fill="#94a3b8" font-weight="600" text-anchor="middle">FINANCING STACK PER SUPPLIER</text>
+                  <rect x="40" y="24" width="140" height="24" rx="3" fill="#2563eb" opacity=".85"/>
+                  <text x="110" y="40" font-size="11" fill="white" text-anchor="middle" font-weight="600">Working capital</text>
+                  <rect x="40" y="52" width="140" height="24" rx="3" fill="#2563eb" opacity=".65"/>
+                  <text x="110" y="68" font-size="11" fill="white" text-anchor="middle">Guarantees / SGR</text>
+                  <rect x="40" y="80" width="140" height="24" rx="3" fill="#2563eb" opacity=".45"/>
+                  <text x="110" y="96" font-size="11" fill="#1d4ed8" text-anchor="middle">Equipment leasing</text>
+                  <rect x="40" y="108" width="140" height="24" rx="3" fill="#2563eb" opacity=".22"/>
+                  <text x="110" y="124" font-size="11" fill="#1d4ed8" text-anchor="middle">Tech investment</text>
+                  <line x1="30" y1="138" x2="190" y2="138" stroke="#e2e8f0" stroke-width="0.5"/>
+                  <text x="110" y="150" font-size="10" fill="#2563eb" font-weight="600" text-anchor="middle">Gap → Financed → Contract won</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="mp-footer">
+            <span class="mp-footer-label">Sequence</span>
+            <div class="mp-chain"><span class="mp-chain-step">Scanner</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Readiness</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Roadmap</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Network</span><span class="mp-chain-sep">→</span><span class="mp-chain-step cur">Capital</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Impact</span></div>
+          </div>
+          <a href="#cta" class="mp-cta">Get started →</a>
+        </div>
+
+        <div class="meth-panel" id="mp-5">
+          <div><div class="mp-eyebrow">Module 06</div><div class="mp-title">Impact</div><p class="mp-desc">Measures what actually changed — readiness improvements, gaps closed, buyers activated, contracts won, and economic value generated in the territory.</p></div>
+          <div class="mp-body">
+            <div>
+              <div class="mp-caps-title">What it delivers</div>
+              <div class="mp-caps">
+                <div class="mp-cap"><div class="mp-cap-dot"></div><div class="mp-cap-text"><strong>Readiness delta</strong><span>RIXI Score improvement per company over the program period</span></div></div>
+                <div class="mp-cap"><div class="mp-cap-dot"></div><div class="mp-cap-text"><strong>Gaps closed</strong><span>Count and type of capability gaps resolved across the cohort</span></div></div>
+                <div class="mp-cap"><div class="mp-cap-dot"></div><div class="mp-cap-text"><strong>Buyers activated</strong><span>EPCs and major buyers that entered procurement with RIXI suppliers</span></div></div>
+                <div class="mp-cap"><div class="mp-cap-dot"></div><div class="mp-cap-text"><strong>Economic impact</strong><span>Local value captured in MUSD — the number that justifies the program</span></div></div>
+              </div>
+            </div>
+            <div class="mp-chart-col">
+              <div class="mp-caps-title">Cohort readiness delta</div>
+              <div class="mp-ctx" style="padding:16px;overflow:hidden;width:100%">
+                <svg viewBox="0 0 220 160" width="100%" xmlns="http://www.w3.org/2000/svg">
+                  <text x="12" y="14" font-size="10" fill="#94a3b8" font-weight="600">READINESS BEFORE → AFTER</text>
+                  <text x="62" y="28" font-size="10" fill="#94a3b8" text-anchor="middle">Before</text>
+                  <text x="168" y="28" font-size="10" fill="#94a3b8" text-anchor="middle">After</text>
+                  <line x1="115" y1="30" x2="115" y2="136" stroke="#e2e8f0" stroke-width="0.5" stroke-dasharray="3,2"/>
+                  <line x1="62" y1="42" x2="168" y2="36" stroke="#16a34a" stroke-width="1" opacity=".5"/>
+                  <circle cx="62" cy="42" r="5" fill="#94a3b8" opacity=".5"/>
+                  <circle cx="168" cy="36" r="5" fill="#16a34a" opacity=".85"/>
+                  <line x1="55" y1="62" x2="165" y2="52" stroke="#16a34a" stroke-width="1" opacity=".5"/>
+                  <circle cx="55" cy="62" r="5" fill="#94a3b8" opacity=".5"/>
+                  <circle cx="165" cy="52" r="5" fill="#16a34a" opacity=".85"/>
+                  <line x1="68" y1="80" x2="170" y2="66" stroke="#16a34a" stroke-width="1" opacity=".5"/>
+                  <circle cx="68" cy="80" r="5" fill="#94a3b8" opacity=".5"/>
+                  <circle cx="170" cy="66" r="5" fill="#16a34a" opacity=".85"/>
+                  <line x1="58" y1="100" x2="162" y2="88" stroke="#f59e0b" stroke-width="1" opacity=".5"/>
+                  <circle cx="58" cy="100" r="5" fill="#94a3b8" opacity=".5"/>
+                  <circle cx="162" cy="88" r="5" fill="#f59e0b" opacity=".85"/>
+                  <line x1="65" y1="118" x2="164" y2="110" stroke="#f59e0b" stroke-width="1" opacity=".5"/>
+                  <circle cx="65" cy="118" r="5" fill="#94a3b8" opacity=".5"/>
+                  <circle cx="164" cy="110" r="5" fill="#f59e0b" opacity=".85"/>
+                  <line x1="12" y1="130" x2="208" y2="130" stroke="#e2e8f0" stroke-width="0.5"/>
+                  <text x="12" y="144" font-size="10" fill="#16a34a">● Ready</text>
+                  <text x="68" y="144" font-size="10" fill="#f59e0b">● Developing</text>
+                  <text x="152" y="144" font-size="10" fill="#94a3b8">● Baseline</text>
+                  <text x="12" y="156" font-size="10" fill="#2563eb" font-weight="600">Avg score +18pts across cohort</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="mp-footer" style="background:var(--blue-bg);border-color:var(--blue-b);border-radius:var(--r);padding:12px 16px;margin-top:20px">
+            <span class="mp-footer-label" style="color:var(--blue)">Closes the loop</span>
+            <div class="mp-chain"><span class="mp-chain-step">Scanner</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Readiness</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Roadmap</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Network</span><span class="mp-chain-sep">→</span><span class="mp-chain-step">Capital</span><span class="mp-chain-sep">→</span><span class="mp-chain-step cur">Impact</span></div>
+          </div>
+          <a href="#cta" class="mp-cta">Get started →</a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COHORT -->
+<!-- PRODUCTS -->
+<section id="products">
+  <div class="wrap">
+    <div class="sh">
+      <p class="eyebrow" data-reveal>Core solutions</p>
+      <h2 data-reveal data-reveal-delay="1">Three Products. One Platform.</h2>
+      <p data-reveal data-reveal-delay="2">RIXI's modular architecture delivers intelligence where it matters most — ecosystems, supply chains, and capital markets.</p>
+    </div>
+    <div class="prod-wrap" data-reveal>
+
+      <div class="prod-list">
+        <div class="prod-tab active" onclick="selectProduct(0)">
+          <span class="prod-tab-ico">🌐</span>
+          <div class="prod-tab-info">
+            <div class="prod-tab-tag">Ecosystem</div>
+            <div class="prod-tab-name">Map &amp; activate industrial ecosystems</div>
+          </div>
+          <span class="prod-tab-arr">▶</span>
+        </div>
+        <div class="prod-tab" onclick="selectProduct(1)">
+          <span class="prod-tab-ico">🏗</span>
+          <div class="prod-tab-info">
+            <div class="prod-tab-tag">Enterprise</div>
+            <div class="prod-tab-name">Reduce supply chain risk</div>
+          </div>
+          <span class="prod-tab-arr">▶</span>
+        </div>
+        <div class="prod-tab" onclick="selectProduct(2)">
+          <span class="prod-tab-ico">💰</span>
+          <div class="prod-tab-info">
+            <div class="prod-tab-tag">Capital</div>
+            <div class="prod-tab-name">Structure industrial financing</div>
+          </div>
+          <span class="prod-tab-arr">▶</span>
+        </div>
+      </div>
+
+      <div id="prod-panels">
+
+        <!-- ECOSYSTEM -->
+        <div class="prod-panel active" id="pp-0">
+          <div class="pp-top-row">
+            <div>
+              <div class="pp-eyebrow">RIXI Ecosystem</div>
+              <div class="pp-title">Start with a RIXI Cohort</div>
+              <p class="pp-desc">A 12-week structured program to map, assess, and activate an entire industrial ecosystem — from opportunity scanning to financing pathways. Designed for organizations that orchestrate supplier development at scale.</p>
+            </div>
+            <div class="pp-badge">12-week program</div>
+          </div>
+          <div class="pp-body">
+            <div>
+              <div class="pp-col-title">Program deliverables</div>
+              <div class="pp-caps">
+                <div class="pp-cap"><div class="pp-cap-dot"></div><div class="pp-cap-text"><strong>Opportunity map</strong><span>Demand by category matched to local supplier potential</span></div></div>
+                <div class="pp-cap"><div class="pp-cap-dot"></div><div class="pp-cap-text"><strong>RIXI Score by company</strong><span>Full cohort assessed against real procurement requirements</span></div></div>
+                <div class="pp-cap"><div class="pp-cap-dot"></div><div class="pp-cap-text"><strong>30-60-90 roadmaps</strong><span>Per-company action plans with owners, costs, and timelines</span></div></div>
+                <div class="pp-cap"><div class="pp-cap-dot"></div><div class="pp-cap-text"><strong>Buyer map</strong><span>Shortlisted EPCs and major buyers matched by category</span></div></div>
+                <div class="pp-cap"><div class="pp-cap-dot"></div><div class="pp-cap-text"><strong>Financing opportunities</strong><span>Working capital and guarantee pathways per eligible supplier</span></div></div>
+                <div class="pp-cap"><div class="pp-cap-dot"></div><div class="pp-cap-text"><strong>Impact dashboard</strong><span>Aggregated readiness delta and economic value captured</span></div></div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:20px">
+              <div>
+                <div class="pp-col-title">Designed for</div>
+                <div class="pp-for-tags">
+                  <span class="pp-for-tag">Industry associations</span>
+                  <span class="pp-for-tag">Municipalities</span>
+                  <span class="pp-for-tag">Industrial parks</span>
+                  <span class="pp-for-tag">Buyers &amp; EPCs</span>
+                  <span class="pp-for-tag">Corporate sponsors</span>
+                </div>
+              </div>
+              <div>
+                <div class="pp-col-title">Sectors covered</div>
+                <div class="pp-for-tags">
+                  <span class="pp-for-tag">⛏ Mining</span>
+                  <span class="pp-for-tag">🏗 Civil &amp; Earthmoving</span>
+                  <span class="pp-for-tag">⚙️ Metalworking &amp; Piping</span>
+                </div>
+              </div>
+              <div>
+                <div class="pp-col-title">Modules activated</div>
+                <div class="pp-modules">
+                  <span class="pp-mod on">Scanner</span><span class="pp-mod-sep">→</span>
+                  <span class="pp-mod on">Readiness</span><span class="pp-mod-sep">→</span>
+                  <span class="pp-mod on">Roadmap</span><span class="pp-mod-sep">→</span>
+                  <span class="pp-mod on">Network</span><span class="pp-mod-sep">→</span>
+                  <span class="pp-mod on">Capital</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <a href="#cta" class="pp-cta">Evaluate a RIXI Cohort →</a>
+        </div>
+
+        <!-- ENTERPRISE -->
+        <div class="prod-panel" id="pp-1">
+          <div class="pp-top-row">
+            <div>
+              <div class="pp-eyebrow">RIXI Enterprise</div>
+              <div class="pp-title">Reduce supply chain risk in major projects</div>
+              <p class="pp-desc">Supplier intelligence, risk assessment, and qualification pathways — built for EPCs and major buyers who need local supply coverage before procurement windows close.</p>
+            </div>
+          </div>
+          <div class="pp-body">
+            <div>
+              <div class="pp-col-title">What it delivers</div>
+              <div class="pp-caps">
+                <div class="pp-cap"><div class="pp-cap-dot"></div><div class="pp-cap-text"><strong>Supplier intelligence</strong><span>Scored shortlists per procurement category with eligibility data</span></div></div>
+                <div class="pp-cap"><div class="pp-cap-dot"></div><div class="pp-cap-text"><strong>Coverage analysis</strong><span>Supply-to-demand ratio by category — where the gaps are</span></div></div>
+                <div class="pp-cap"><div class="pp-cap-dot"></div><div class="pp-cap-text"><strong>Risk assessment</strong><span>Concentration risk, HSE flags, and qualification blockers per category</span></div></div>
+                <div class="pp-cap"><div class="pp-cap-dot"></div><div class="pp-cap-text"><strong>Qualification pathways</strong><span>Development plans for critical suppliers before RFP opens</span></div></div>
+                <div class="pp-cap"><div class="pp-cap-dot"></div><div class="pp-cap-text"><strong>Supply chain visibility</strong><span>Continuous signal monitoring on vendor readiness and gaps</span></div></div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:20px">
+              <div>
+                <div class="pp-col-title">Designed for</div>
+                <div class="pp-for-tags">
+                  <span class="pp-for-tag">EPCs</span>
+                  <span class="pp-for-tag">Major buyers</span>
+                  <span class="pp-for-tag">Tier 1 suppliers</span>
+                  <span class="pp-for-tag">Tier 2 suppliers</span>
+                </div>
+              </div>
+              <div>
+                <div class="pp-col-title">Sectors covered</div>
+                <div class="pp-for-tags">
+                  <span class="pp-for-tag">⛏ Mining</span>
+                  <span class="pp-for-tag">🏗 Civil &amp; Earthmoving</span>
+                  <span class="pp-for-tag">⚙️ Metalworking &amp; Piping</span>
+                </div>
+              </div>
+              <div>
+                <div class="pp-col-title">Modules activated</div>
+                <div class="pp-modules">
+                  <span class="pp-mod on">Scanner</span><span class="pp-mod-sep">→</span>
+                  <span class="pp-mod on">Readiness</span><span class="pp-mod-sep">→</span>
+                  <span class="pp-mod on">Roadmap</span><span class="pp-mod-sep">→</span>
+                  <span class="pp-mod">Network</span><span class="pp-mod-sep">→</span>
+                  <span class="pp-mod">Capital</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <a href="#cta" class="pp-cta">Reduce Supply Risk →</a>
+        </div>
+
+        <!-- CAPITAL -->
+        <div class="prod-panel" id="pp-2">
+          <div class="pp-top-row">
+            <div>
+              <div class="pp-eyebrow">RIXI Capital</div>
+              <div class="pp-title">Structure financing for industrial readiness</div>
+              <p class="pp-desc">Working capital, guarantees, and financial packages built on RIXI Score data — giving banks and sponsors a demand-grounded case for financing industrial suppliers before the procurement window closes.</p>
+            </div>
+          </div>
+          <div class="pp-body">
+            <div>
+              <div class="pp-col-title">What it delivers</div>
+              <div class="pp-caps">
+                <div class="pp-cap"><div class="pp-cap-dot"></div><div class="pp-cap-text"><strong>Financeable pipeline</strong><span>Pre-scored supplier database with verified demand exposure</span></div></div>
+                <div class="pp-cap"><div class="pp-cap-dot"></div><div class="pp-cap-text"><strong>Working capital</strong><span>Bridge financing from contract award to first payment</span></div></div>
+                <div class="pp-cap"><div class="pp-cap-dot"></div><div class="pp-cap-text"><strong>Guarantees &amp; SGR</strong><span>Performance bonds and surety mapped per contract type</span></div></div>
+                <div class="pp-cap"><div class="pp-cap-dot"></div><div class="pp-cap-text"><strong>Equipment leasing</strong><span>Asset financing for capability gaps requiring machinery</span></div></div>
+                <div class="pp-cap"><div class="pp-cap-dot"></div><div class="pp-cap-text"><strong>Credit memo inputs</strong><span>Demand signal + RIXI Score + gap roadmap + repayment path</span></div></div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:20px">
+              <div>
+                <div class="pp-col-title">Designed for</div>
+                <div class="pp-for-tags">
+                  <span class="pp-for-tag">Banks</span>
+                  <span class="pp-for-tag">Financial institutions</span>
+                  <span class="pp-for-tag">Corporate sponsors</span>
+                  <span class="pp-for-tag">Viable suppliers</span>
+                </div>
+              </div>
+              <div>
+                <div class="pp-col-title">Sectors covered</div>
+                <div class="pp-for-tags">
+                  <span class="pp-for-tag">⛏ Mining</span>
+                  <span class="pp-for-tag">🏗 Civil &amp; Earthmoving</span>
+                  <span class="pp-for-tag">⚙️ Metalworking &amp; Piping</span>
+                </div>
+              </div>
+              <div>
+                <div class="pp-col-title">Modules activated</div>
+                <div class="pp-modules">
+                  <span class="pp-mod on">Scanner</span><span class="pp-mod-sep">→</span>
+                  <span class="pp-mod on">Readiness</span><span class="pp-mod-sep">→</span>
+                  <span class="pp-mod on">Roadmap</span><span class="pp-mod-sep">→</span>
+                  <span class="pp-mod on">Network</span><span class="pp-mod-sep">→</span>
+                  <span class="pp-mod on">Capital</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <a href="#cta" class="pp-cta">Identify Financeable Cases →</a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CREDIBILITY -->
+<section id="credibility">
+  <div class="wrap">
+    <div class="sh">
+      <p class="eyebrow" data-reveal>Methodology &amp; validation</p>
+      <h2 data-reveal data-reveal-delay="1">How the Score Is Built — and How It's Guaranteed</h2>
+      <p data-reveal data-reveal-delay="2">The RIXI Score evaluates readiness against a specific commercial opportunity. AI accelerates the process. Senior experts validate every output.</p>
+    </div>
+
+    <div class="cred-score" data-reveal>
+      <div>
+        <p class="sc-intro">The RIXI Score evaluates supplier readiness against a <strong>specific commercial opportunity</strong> — not a generic checklist. It reduces uncertainty and prioritizes preparation before the procurement window closes.</p>
+        <table class="sc-table">
+          <thead><tr><th>Dimension</th><th>Weight</th></tr></thead>
+          <tbody>
+            <tr><td><div class="sc-bar"><div class="sc-track"><div class="sc-fill" style="width:100%"></div></div>Technical Capability</div></td><td>20%</td></tr>
+            <tr><td><div class="sc-bar"><div class="sc-track"><div class="sc-fill" style="width:75%"></div></div>HSE</div></td><td>15%</td></tr>
+            <tr><td><div class="sc-bar"><div class="sc-track"><div class="sc-fill" style="width:75%"></div></div>Quality &amp; Traceability</div></td><td>15%</td></tr>
+            <tr><td><div class="sc-bar"><div class="sc-track"><div class="sc-fill" style="width:75%"></div></div>Finance &amp; Guarantees</div></td><td>15%</td></tr>
+            <tr><td><div class="sc-bar"><div class="sc-track"><div class="sc-fill" style="width:50%"></div></div>Industry Experience</div></td><td>10%</td></tr>
+            <tr><td><div class="sc-bar"><div class="sc-track"><div class="sc-fill" style="width:50%"></div></div>Legal Documentation</div></td><td>10%</td></tr>
+            <tr><td><div class="sc-bar"><div class="sc-track"><div class="sc-fill" style="width:25%"></div></div>Logistics</div></td><td>5%</td></tr>
+            <tr><td><div class="sc-bar"><div class="sc-track"><div class="sc-fill" style="width:25%"></div></div>ESG &amp; Compliance</div></td><td>5%</td></tr>
+            <tr><td><div class="sc-bar"><div class="sc-track"><div class="sc-fill" style="width:25%"></div></div>Digitalization</div></td><td>5%</td></tr>
+          </tbody>
+        </table>
+        <div class="sc-disc">The RIXI Score does not replace procurement or qualification decisions. It reduces uncertainty and prioritizes preparation.</div>
+      </div>
+      <div data-reveal data-reveal-delay="1">
+        <div class="sc-levels">
+          <div class="sc-lv"><div class="sc-n r5">RIXI 5</div><div class="sc-body"><div class="sc-name">Ready for RFI / RFP</div><div class="sc-range">85 – 100</div></div></div>
+          <div class="sc-lv"><div class="sc-n r4">RIXI 4</div><div class="sc-body"><div class="sc-name">Auditable</div><div class="sc-range">70 – 84</div></div></div>
+          <div class="sc-lv"><div class="sc-n r3">RIXI 3</div><div class="sc-body"><div class="sc-name">Prequalifiable</div><div class="sc-range">55 – 69</div></div></div>
+          <div class="sc-lv"><div class="sc-n r2">RIXI 2</div><div class="sc-body"><div class="sc-name">Documented</div><div class="sc-range">40 – 54</div></div></div>
+          <div class="sc-lv"><div class="sc-n r1">RIXI 1</div><div class="sc-body"><div class="sc-name">Registered</div><div class="sc-range">20 – 39</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cred-ai" data-reveal>
+      <div class="ai-col">
+        <h3>AI Accelerates <span class="badge">Machine</span></h3>
+        <ul>
+          <li><span class="ic">⚡</span>Research &amp; data normalization</li>
+          <li><span class="ic">📄</span>Document review at scale</li>
+          <li><span class="ic">🔍</span>Gap detection across dimensions</li>
+          <li><span class="ic">🗺</span>Draft roadmap generation</li>
+          <li><span class="ic">📊</span>Automated reporting</li>
+          <li><span class="ic">🔄</span>Continuous signal monitoring</li>
+        </ul>
+      </div>
+      <div class="ai-col" data-reveal data-reveal-delay="1">
+        <h3>Experts Validate <span class="badge">Human</span></h3>
+        <ul>
+          <li><span class="ic">✅</span>Final score approval</li>
+          <li><span class="ic">⚠️</span>Critical gap assessment</li>
+          <li><span class="ic">🏭</span>Operational risk judgment</li>
+          <li><span class="ic">🗺</span>Roadmap feasibility review</li>
+          <li><span class="ic">📐</span>Technical quality assurance</li>
+          <li><span class="ic">🔒</span>Data usage governance</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ai-stat" data-reveal>
+      <p><em>AI accelerates.</em> Experts validate.<br>Data creates the moat. Impact enables scale.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<section id="trust">
+  <div class="wrap">
+    <div class="sh">
+      <p class="eyebrow" data-reveal>Governance</p>
+      <h2 data-reveal data-reveal-delay="1">Trust &amp; Data Principles</h2>
+      <p data-reveal data-reveal-delay="2">RIXI operates with a clear set of principles on how data is used, what we commit to, and where the limits of our role begin.</p>
+    </div>
+    <div class="t-grid">
+      <div class="t-card" data-reveal><div class="t-ico">🔒</div><h4>Data Protection</h4><p>Company-level information remains confidential. Only aggregated and anonymized insights are shared unless explicitly authorized.</p></div>
+      <div class="t-card" data-reveal data-reveal-delay="1"><div class="t-ico">📋</div><h4>No Contract Guarantees</h4><p>RIXI prepares suppliers and reduces risk. It does not guarantee contracts, financing, or vendor qualification. Decisions remain with buyers.</p></div>
+      <div class="t-card" data-reveal data-reveal-delay="2"><div class="t-ico">👁</div><h4>Expert Validation</h4><p>All assessments and deliverables are reviewed by senior industrial experts before delivery. AI accelerates; humans decide.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="wrap">
+    <p class="eyebrow" data-reveal style="margin-bottom:14px">Get started</p>
+    <h2 data-reveal data-reveal-delay="1">Transform Investment Opportunities<br>into Real Industrial Capacity</h2>
+    <p data-reveal data-reveal-delay="2">Tell us who you are and what challenge you need to solve. RIXI converts that challenge into intelligence, score, roadmap, and action.</p>
+    <div class="btn-row" data-reveal data-reveal-delay="3">
+      <a href="mailto:info@c4ir.ar" class="btn btn-p">Contact RIXI</a>
+      <a href="#solutions" class="btn btn-s">Explore Solutions</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="f-in">
+      <div class="brand">
+        <div class="bmark">R</div>
+        <div>
+          <div class="bname">RIXI Platform</div>
+          <div style="font-size:.7rem;color:var(--ink4)">Center for the Industrial Revolution</div>
+        </div>
+      </div>
+      <div class="f-co">
+        <a href="https://c4ir.ar">c4ir.ar</a>
+        <a href="mailto:info@c4ir.ar">info@c4ir.ar</a>
+        <a href="tel:+541140695820">+54 11 4069 5820</a>
+      </div>
+    </div>
+    <p class="f-legal">Participation in RIXI programs does not guarantee contracts, financing, procurement awards, or vendor qualification. RIXI provides intelligence, diagnostics, preparation, connectivity, and impact measurement subject to available information, expert validation, and third-party decision criteria.</p>
+  </div>
+</footer>
+
+<script>
+/* ── Nav scroll ─────────────────────── */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => nav.classList.toggle('up', scrollY > 40), {passive:true});
+
+/* ── Scroll reveal ──────────────────── */
+const revealObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); revealObs.unobserve(e.target); } });
+}, { threshold: 0.12, rootMargin:'0px 0px -40px 0px' });
+document.querySelectorAll('[data-reveal]').forEach(el => revealObs.observe(el));
+
+/* ── Number counters ────────────────── */
+function animateCounter(el, target, duration) {
+  const start = performance.now();
+  const isDecimal = target !== Math.floor(target);
+  const update = (now) => {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 3);
+    const val = target * ease;
+    el.textContent = isDecimal ? val.toFixed(1) : Math.round(val);
+    if (progress < 1) requestAnimationFrame(update);
+    else el.textContent = isDecimal ? target.toFixed(1) : target;
+  };
+  requestAnimationFrame(update);
+}
+
+const counterObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const target = parseFloat(e.target.dataset.counter);
+      animateCounter(e.target, target, 1400);
+      counterObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('[data-counter]').forEach(el => counterObs.observe(el));
+
+/* ── Stakeholder selector ─────────────────── */
+function selectStakeholder(idx) {
+  document.querySelectorAll('.s-tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+  document.querySelectorAll('.s-panel').forEach((p,i) => p.classList.toggle('active', i===idx));
+}
+document.querySelectorAll('.s-tab').forEach((tab, idx) => {
+  tab.addEventListener('mouseenter', () => selectStakeholder(idx));
+});
+
+/* ── Module selector ──────────────────────── */
+function selectModule(idx) {
+  document.querySelectorAll('.meth-item').forEach((t,i) => t.classList.toggle('active', i===idx));
+  document.querySelectorAll('.meth-panel').forEach((p,i) => p.classList.toggle('active', i===idx));
+}
+document.querySelectorAll('.meth-item').forEach((tab, idx) => {
+  tab.addEventListener('mouseenter', () => selectModule(idx));
+});
+
+/* ── Product selector ─────────────────────── */
+function selectProduct(idx) {
+  document.querySelectorAll('.prod-tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+  document.querySelectorAll('.prod-panel').forEach((p,i) => p.classList.toggle('active', i===idx));
+}
+document.querySelectorAll('.prod-tab').forEach((tab, idx) => {
+  tab.addEventListener('mouseenter', () => selectProduct(idx));
+});
+</script>
+</body>
+</html>
